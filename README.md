@@ -201,7 +201,7 @@ open web_standalone/index.html
 flutter build linux --release
 
 # Run native binary
-./build/linux/x64/release/bundle/test
+./build/linux/x64/release/bundle/aethercalc
 ```
 
 ### 4. Automated Testing

@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "test" "\0"
+            VALUE "CompanyName", "Elvyntra" "\0"
+            VALUE "FileDescription", "AetherCalc" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "test" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "test.exe" "\0"
-            VALUE "ProductName", "test" "\0"
+            VALUE "InternalName", "AetherCalc" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Elvyntra. All rights reserved." "\0"
+            VALUE "OriginalFilename", "AetherCalc.exe" "\0"
+            VALUE "ProductName", "AetherCalc" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

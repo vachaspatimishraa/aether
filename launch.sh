@@ -23,8 +23,8 @@ choice=${choice:-1}
 case "$choice" in
   1)
     echo "Starting native Linux desktop application..."
-    if [ -f "$PROJECT_DIR/build/linux/x64/release/bundle/test" ]; then
-      "$PROJECT_DIR/build/linux/x64/release/bundle/test"
+    if [ -f "$PROJECT_DIR/build/linux/x64/release/bundle/aethercalc" ]; then
+      "$PROJECT_DIR/build/linux/x64/release/bundle/aethercalc"
     else
       export PATH="/home/vachaspati/development/flutter/bin:$PATH"
       flutter run -d linux
