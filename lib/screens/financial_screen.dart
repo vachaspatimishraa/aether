@@ -31,22 +31,25 @@ class _FinancialScreenState extends State<FinancialScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Tabs
-          Row(
-            children: [
-              GlowingBadge(
-                text: 'COMPOUND INTEREST',
-                isActive: _activeTab == 0,
-                activeColor: LuxuryTheme.emeraldPrimary,
-                onTap: () => setState(() => _activeTab = 0),
-              ),
-              const SizedBox(width: 8),
-              GlowingBadge(
-                text: 'LOAN / MORTGAGE EMI',
-                isActive: _activeTab == 1,
-                activeColor: LuxuryTheme.goldPrimary,
-                onTap: () => setState(() => _activeTab = 1),
-              ),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                GlowingBadge(
+                  text: 'COMPOUND INTEREST',
+                  isActive: _activeTab == 0,
+                  activeColor: LuxuryTheme.emeraldPrimary,
+                  onTap: () => setState(() => _activeTab = 0),
+                ),
+                const SizedBox(width: 8),
+                GlowingBadge(
+                  text: 'LOAN / MORTGAGE EMI',
+                  isActive: _activeTab == 1,
+                  activeColor: LuxuryTheme.goldPrimary,
+                  onTap: () => setState(() => _activeTab = 1),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
 
@@ -59,14 +62,17 @@ class _FinancialScreenState extends State<FinancialScreen> {
   Widget _buildCompoundInterestSection() {
     // Formula: FV = P*(1 + r/n)^(nt) + PMT * [((1 + r/n)^(nt) - 1) / (r/n)]
     final r = _annualRate / 100.0;
-    final totalMonths = (_years * 12).toInt();
+    final yearsInt = _years.round();
+    final totalMonths = yearsInt * 12;
+    final principalVal = _principal.roundToDouble();
+    final monthlyVal = _monthlyDeposit.roundToDouble();
 
     // Direct monthly simulation for precise recurring deposits
-    double balance = _principal;
-    double totalDeposited = _principal;
+    double balance = principalVal;
+    double totalDeposited = principalVal;
     for (int m = 1; m <= totalMonths; m++) {
-      balance += _monthlyDeposit;
-      totalDeposited += _monthlyDeposit;
+      balance += monthlyVal;
+      totalDeposited += monthlyVal;
       balance += balance * (r / 12.0);
     }
     final totalInterest = balance - totalDeposited;
@@ -85,21 +91,21 @@ class _FinancialScreenState extends State<FinancialScreen> {
             children: [
               _buildSliderInput(
                 title: 'Initial Principal',
-                valueStr: '\$${_principal.toInt()}',
+                valueStr: '\$${principalVal.toInt()}',
                 value: _principal,
                 min: 0,
                 max: 100000,
                 accent: LuxuryTheme.emeraldPrimary,
-                onChanged: (v) => setState(() => _principal = v),
+                onChanged: (v) => setState(() => _principal = v.roundToDouble()),
               ),
               _buildSliderInput(
                 title: 'Monthly Contribution',
-                valueStr: '\$${_monthlyDeposit.toInt()}/mo',
+                valueStr: '\$${monthlyVal.toInt()}/mo',
                 value: _monthlyDeposit,
                 min: 0,
                 max: 2000,
                 accent: LuxuryTheme.goldPrimary,
-                onChanged: (v) => setState(() => _monthlyDeposit = v),
+                onChanged: (v) => setState(() => _monthlyDeposit = v.roundToDouble()),
               ),
               _buildSliderInput(
                 title: 'Annual Interest Rate',
@@ -108,16 +114,16 @@ class _FinancialScreenState extends State<FinancialScreen> {
                 min: 0.5,
                 max: 25.0,
                 accent: LuxuryTheme.emeraldPrimary,
-                onChanged: (v) => setState(() => _annualRate = v),
+                onChanged: (v) => setState(() => _annualRate = (v * 10).roundToDouble() / 10),
               ),
               _buildSliderInput(
                 title: 'Investment Horizon',
-                valueStr: '${_years.toInt()} Years',
+                valueStr: '$yearsInt Years',
                 value: _years,
                 min: 1,
                 max: 40,
                 accent: LuxuryTheme.goldPrimary,
-                onChanged: (v) => setState(() => _years = v),
+                onChanged: (v) => setState(() => _years = v.roundToDouble()),
               ),
             ],
           ),
@@ -181,20 +187,21 @@ class _FinancialScreenState extends State<FinancialScreen> {
 
   Widget _buildLoanSection() {
     // EMI = P * r * (1 + r)^n / ((1 + r)^n - 1)
-    final P = _loanAmount;
+    final p = _loanAmount.roundToDouble();
     final r = (_loanRate / 100.0) / 12.0;
-    final n = _loanYears * 12.0;
+    final loanYearsInt = _loanYears.round();
+    final n = loanYearsInt * 12.0;
 
     double monthlyEMI = 0.0;
     if (r > 0) {
       final powRN = math.pow(1 + r, n);
-      monthlyEMI = (P * r * powRN) / (powRN - 1);
+      monthlyEMI = (p * r * powRN) / (powRN - 1);
     } else {
-      monthlyEMI = P / n;
+      monthlyEMI = p / n;
     }
 
     final totalPayment = monthlyEMI * n;
-    final totalInterest = totalPayment - P;
+    final totalInterest = totalPayment - p;
 
     return Column(
       children: [
@@ -210,12 +217,12 @@ class _FinancialScreenState extends State<FinancialScreen> {
             children: [
               _buildSliderInput(
                 title: 'Loan Principal Amount',
-                valueStr: '\$${_loanAmount.toInt()}',
+                valueStr: '\$${p.toInt()}',
                 value: _loanAmount,
                 min: 5000,
                 max: 1000000,
                 accent: LuxuryTheme.goldPrimary,
-                onChanged: (v) => setState(() => _loanAmount = v),
+                onChanged: (v) => setState(() => _loanAmount = v.roundToDouble()),
               ),
               _buildSliderInput(
                 title: 'Annual Interest Rate',
@@ -224,16 +231,16 @@ class _FinancialScreenState extends State<FinancialScreen> {
                 min: 1.0,
                 max: 20.0,
                 accent: LuxuryTheme.emeraldPrimary,
-                onChanged: (v) => setState(() => _loanRate = v),
+                onChanged: (v) => setState(() => _loanRate = (v * 100).roundToDouble() / 100),
               ),
               _buildSliderInput(
                 title: 'Loan Term',
-                valueStr: '${_loanYears.toInt()} Years',
+                valueStr: '$loanYearsInt Years',
                 value: _loanYears,
                 min: 1,
                 max: 30,
                 accent: LuxuryTheme.goldPrimary,
-                onChanged: (v) => setState(() => _loanYears = v),
+                onChanged: (v) => setState(() => _loanYears = v.roundToDouble()),
               ),
             ],
           ),
@@ -278,7 +285,7 @@ class _FinancialScreenState extends State<FinancialScreen> {
                 children: [
                   _buildStatColumn(
                     'Principal',
-                    '\$${P.toStringAsFixed(0)}',
+                    '\$${p.toStringAsFixed(0)}',
                     LuxuryTheme.textBright,
                   ),
                   _buildStatColumn(
@@ -316,10 +323,14 @@ class _FinancialScreenState extends State<FinancialScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 13),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 13),
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
+              const SizedBox(width: 8),
               Text(
                 valueStr,
                 style: TextStyle(color: accent, fontWeight: FontWeight.bold, fontSize: 15),
@@ -331,7 +342,7 @@ class _FinancialScreenState extends State<FinancialScreen> {
               activeTrackColor: accent,
               inactiveTrackColor: LuxuryTheme.borderMuted,
               thumbColor: accent,
-              overlayColor: accent.withOpacity(0.2),
+              overlayColor: accent.withValues(alpha: 0.2),
               trackHeight: 3,
             ),
             child: Slider(
@@ -347,23 +358,29 @@ class _FinancialScreenState extends State<FinancialScreen> {
   }
 
   Widget _buildStatColumn(String label, String value, Color color) {
-    return Column(
-      children: [
-        Text(
-          label,
-          style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 11),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: color,
-            fontFamily: 'monospace',
+    return Expanded(
+      child: Column(
+        children: [
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 11),
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: color,
+                fontFamily: 'monospace',
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -155,6 +155,12 @@ class _MatrixScreenState extends State<MatrixScreen> {
     final dot = _vecU[0] * _vecV[0] + _vecU[1] * _vecV[1] + _vecU[2] * _vecV[2];
     final normU = math.sqrt(_vecU[0] * _vecU[0] + _vecU[1] * _vecU[1] + _vecU[2] * _vecU[2]);
     final normV = math.sqrt(_vecV[0] * _vecV[0] + _vecV[1] * _vecV[1] + _vecV[2] * _vecV[2]);
+    if (normU == 0 || normV == 0) {
+      setState(() {
+        _vectorResultText = 'Angle undefined for zero-magnitude vector';
+      });
+      return;
+    }
     final cosTheta = dot / (normU * normV);
     final rad = math.acos(cosTheta.clamp(-1.0, 1.0));
     final deg = rad * 180 / math.pi;
@@ -171,7 +177,10 @@ class _MatrixScreenState extends State<MatrixScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Sub-mode tabs: Matrix vs Vector
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               GlowingBadge(
                 text: 'MATRIX ENGINE',
@@ -179,53 +188,55 @@ class _MatrixScreenState extends State<MatrixScreen> {
                 activeColor: LuxuryTheme.emeraldPrimary,
                 onTap: () => setState(() => _isVectorMode = false),
               ),
-              const SizedBox(width: 8),
               GlowingBadge(
                 text: 'VECTOR (3D)',
                 isActive: _isVectorMode,
                 activeColor: LuxuryTheme.goldPrimary,
                 onTap: () => setState(() => _isVectorMode = true),
               ),
-              const Spacer(),
-              if (!_isVectorMode) ...[
-                ChoiceChip(
-                  label: const Text('2×2'),
-                  selected: _dim == 2,
-                  onSelected: (val) {
-                    if (val) {
-                      setState(() {
-                        _dim = 2;
-                        _resetMatrices();
-                      });
-                    }
-                  },
-                  selectedColor: LuxuryTheme.emeraldDark,
-                  backgroundColor: LuxuryTheme.surfaceCard,
-                  labelStyle: TextStyle(
-                    color: _dim == 2 ? LuxuryTheme.emeraldBright : LuxuryTheme.textMuted,
-                    fontSize: 12,
-                  ),
+              if (!_isVectorMode)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ChoiceChip(
+                      label: const Text('2×2'),
+                      selected: _dim == 2,
+                      onSelected: (val) {
+                        if (val) {
+                          setState(() {
+                            _dim = 2;
+                            _resetMatrices();
+                          });
+                        }
+                      },
+                      selectedColor: LuxuryTheme.emeraldDark,
+                      backgroundColor: LuxuryTheme.surfaceCard,
+                      labelStyle: TextStyle(
+                        color: _dim == 2 ? LuxuryTheme.emeraldBright : LuxuryTheme.textMuted,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    ChoiceChip(
+                      label: const Text('3×3'),
+                      selected: _dim == 3,
+                      onSelected: (val) {
+                        if (val) {
+                          setState(() {
+                            _dim = 3;
+                            _resetMatrices();
+                          });
+                        }
+                      },
+                      selectedColor: LuxuryTheme.emeraldDark,
+                      backgroundColor: LuxuryTheme.surfaceCard,
+                      labelStyle: TextStyle(
+                        color: _dim == 3 ? LuxuryTheme.emeraldBright : LuxuryTheme.textMuted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 6),
-                ChoiceChip(
-                  label: const Text('3×3'),
-                  selected: _dim == 3,
-                  onSelected: (val) {
-                    if (val) {
-                      setState(() {
-                        _dim = 3;
-                        _resetMatrices();
-                      });
-                    }
-                  },
-                  selectedColor: LuxuryTheme.emeraldDark,
-                  backgroundColor: LuxuryTheme.surfaceCard,
-                  labelStyle: TextStyle(
-                    color: _dim == 3 ? LuxuryTheme.emeraldBright : LuxuryTheme.textMuted,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
             ],
           ),
           const SizedBox(height: 14),
@@ -313,7 +324,7 @@ class _MatrixScreenState extends State<MatrixScreen> {
       decoration: BoxDecoration(
         color: LuxuryTheme.surfaceCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: accent.withOpacity(0.5)),
+        border: Border.all(color: accent.withValues(alpha: 0.5)),
       ),
       child: Column(
         children: [
@@ -336,7 +347,8 @@ class _MatrixScreenState extends State<MatrixScreen> {
                       child: Container(
                         margin: const EdgeInsets.symmetric(horizontal: 2),
                         child: TextFormField(
-                          initialValue: mat.data[r][c].toString().replaceAll(RegExp(r'\.0$'), ''),
+                          key: ValueKey('mat_${title}_${_dim}_${r}_$c'),
+                          initialValue: _formatNum(mat.data[r][c]),
                           keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                           style: TextStyle(
                             color: LuxuryTheme.textBright,
@@ -375,7 +387,7 @@ class _MatrixScreenState extends State<MatrixScreen> {
       decoration: BoxDecoration(
         color: LuxuryTheme.surfaceCard,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: accent.withOpacity(0.5)),
+        border: Border.all(color: accent.withValues(alpha: 0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,7 +404,8 @@ class _MatrixScreenState extends State<MatrixScreen> {
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 3),
                     child: TextFormField(
-                      initialValue: vec[i].toString().replaceAll(RegExp(r'\.0$'), ''),
+                      key: ValueKey('vec_${title}_$i'),
+                      initialValue: _formatNum(vec[i]),
                       keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
                       style: TextStyle(
                         color: LuxuryTheme.textBright,
@@ -492,23 +505,25 @@ class _MatrixScreenState extends State<MatrixScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     for (int c = 0; c < _resultMatrix!.cols; c++)
-                      Container(
-                        width: 70,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        decoration: BoxDecoration(
-                          color: LuxuryTheme.surfaceDark,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: LuxuryTheme.borderMuted),
-                        ),
-                        child: Text(
-                          _formatNum(_resultMatrix!.data[r][c]),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: LuxuryTheme.emeraldBright,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                            fontFamily: 'monospace',
+                      Expanded(
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                          decoration: BoxDecoration(
+                            color: LuxuryTheme.surfaceDark,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: LuxuryTheme.borderMuted),
+                          ),
+                          child: Text(
+                            _formatNum(_resultMatrix!.data[r][c]),
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: LuxuryTheme.emeraldBright,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              fontFamily: 'monospace',
+                            ),
                           ),
                         ),
                       ),
@@ -522,6 +537,9 @@ class _MatrixScreenState extends State<MatrixScreen> {
   }
 
   String _formatNum(double d) {
+    if (!d.isFinite) return d.toString();
+    if (d == 0) return '0';
+    if (d.abs() >= 1e12) return d.toStringAsExponential(3);
     if (d == d.roundToDouble()) return d.toInt().toString();
     return d.toStringAsFixed(3).replaceAll(RegExp(r'\.?0+$'), '');
   }

@@ -102,7 +102,7 @@ class _ParticleBackgroundState extends State<ParticleBackground>
               shape: BoxShape.circle,
               gradient: RadialGradient(
                 colors: [
-                  LuxuryTheme.goldPrimary.withOpacity(0.08),
+                  LuxuryTheme.goldPrimary.withValues(alpha: 0.08),
                   Colors.transparent,
                 ],
               ),
@@ -157,7 +157,7 @@ class _ParticlePainter extends CustomPainter {
       final textSpan = TextSpan(
         text: p.symbol,
         style: TextStyle(
-          color: color.withOpacity(p.opacity),
+          color: color.withValues(alpha: p.opacity),
           fontSize: p.size,
           fontFamily: 'serif',
           fontWeight: FontWeight.w300,

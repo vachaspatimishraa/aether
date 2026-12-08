@@ -1,22 +1,22 @@
 # Google Play Store Listing Metadata & Submission Guide
 
-Use this reference to complete your Google Play Console store listing for **AetherCalc Pro**.
+Use this reference to complete your Google Play Console store listing for **AetherCalc**.
 
 ---
 
 ## 1. App Store Details
 
 - **App Name (Title - Max 30 chars):**
-  `AetherCalc Pro: Sci-Calculator`
+  `AetherCalc: Sci-Calculator`
 
 - **Short Description (Max 80 chars):**
   `Ultra-precision scientific, graphing, programmer & matrix analytical engine.`
 
 - **Full Description (Max 4,000 chars):**
 ```text
-AetherCalc Pro is an enterprise-grade scientific, analytical, and graphing calculator engineered by Elvyntra for engineers, scientists, researchers, financial analysts, and programmers who demand uncompromising precision and luxury design.
+AetherCalc is an enterprise-grade scientific, analytical, and graphing calculator engineered by Elvyntra for engineers, scientists, researchers, financial analysts, and programmers who demand uncompromising precision and luxury design.
 
-An Elvyntra Product, built with an ultra-responsive 60 FPS animation framework and spring physics, AetherCalc Pro combines laboratory-grade mathematical capabilities with an obsidian carbon and emerald analytical theme that is 100% compliant with high-contrast, distraction-free visual standards.
+An Elvyntra Product, built with an ultra-responsive 60 FPS animation framework and spring physics, AetherCalc combines laboratory-grade mathematical capabilities with an obsidian carbon and emerald analytical theme that is 100% compliant with high-contrast, distraction-free visual standards.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 8 SPECIALIZED COMPUTATIONAL ENGINES

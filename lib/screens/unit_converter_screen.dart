@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/unit_converter_service.dart';
 import '../theme/luxury_theme.dart';
-import '../widgets/glowing_badge.dart';
 
 class UnitConverterScreen extends StatefulWidget {
   const UnitConverterScreen({super.key});
@@ -27,6 +26,12 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
     _toUnit = _currentCategory.units.length > 1 ? _currentCategory.units[1] : _currentCategory.units[0];
   }
 
+  @override
+  void dispose() {
+    _inputController.dispose();
+    super.dispose();
+  }
+
   void _onCategoryChanged(int idx) {
     setState(() {
       _categoryIndex = idx;
@@ -44,7 +49,9 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
   }
 
   String _format(double d) {
-    if (d.abs() < 1e-6 && d != 0) return d.toStringAsExponential(4);
+    if (!d.isFinite) return d.toString();
+    if (d == 0) return '0';
+    if (d.abs() < 1e-6) return d.toStringAsExponential(4);
     if (d.abs() >= 1e8) return d.toStringAsExponential(4);
     if (d == d.roundToDouble()) return d.toInt().toString();
     return d.toStringAsFixed(4).replaceAll(RegExp(r'\.?0+$'), '');
@@ -301,12 +308,14 @@ class _UnitConverterScreenState extends State<UnitConverterScreen> {
                   children: [
                     Icon(Icons.table_chart_outlined, color: LuxuryTheme.emeraldBright, size: 16),
                     const SizedBox(width: 8),
-                    Text(
-                      'All ${_currentCategory.name} Equivalents for ${_format(_inputValue)} ${_fromUnit.symbol}:',
-                      style: TextStyle(
-                        color: LuxuryTheme.emeraldBright,
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
+                    Expanded(
+                      child: Text(
+                        'All ${_currentCategory.name} Equivalents for ${_format(_inputValue)} ${_fromUnit.symbol}:',
+                        style: TextStyle(
+                          color: LuxuryTheme.emeraldBright,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],

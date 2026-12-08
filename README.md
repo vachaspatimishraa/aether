@@ -1,7 +1,7 @@
-# AetherCalc Pro • Ultra Precision Analytical Engine
+# AetherCalc • Ultra Precision Analytical Engine
 
 <p align="center">
-  <img src="store_assets/play_store_512.png" alt="AetherCalc Pro Logo" width="128" height="128" />
+  <img src="store_assets/play_store_512.png" alt="AetherCalc Logo" width="128" height="128" />
 </p>
 
 <p align="center">
@@ -17,16 +17,33 @@
   <img src="https://img.shields.io/badge/Android%2015-Target%20SDK%2035-00E599?style=for-the-badge&logo=android&logoColor=black" alt="Android 15" />
   <img src="https://img.shields.io/badge/Google%20Play-Store%20Ready%20(.AAB)-FBBF24?style=for-the-badge&logo=googleplay&logoColor=black" alt="Play Store Ready" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Offline%20%E2%80%A2%20Zero%20Tracking-047857?style=for-the-badge" alt="Privacy" />
+  <a href="https://github.com/vachaspatimishraa/aether/releases/latest"><img src="https://img.shields.io/badge/Release-v1.0.0%20Download-00E599?style=for-the-badge&logo=github&logoColor=black" alt="Download Latest Release" /></a>
 </p>
+
+---
+
+## ⬇️ Download (v1.0.0)
+
+Download prebuilt binaries directly from the **[GitHub Releases](https://github.com/vachaspatimishraa/aether/releases/tag/v1.0.0)** page:
+
+| Platform | Artifact | Direct Download |
+| :--- | :--- | :--- |
+| **Android (APK)** | Signed Standalone Installer | [AetherCalc-v1.0.0-android.apk](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-android.apk) |
+| **Android (AAB)** | Google Play App Bundle | [AetherCalc-v1.0.0-android.aab](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-android.aab) |
+| **Linux (x64)** | Native Desktop Bundle (`.tar.gz`) | [AetherCalc-v1.0.0-linux-x64.tar.gz](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-linux-x64.tar.gz) |
+| **Web (Flutter)** | Production Web Bundle (`.zip`) | [AetherCalc-v1.0.0-web.zip](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-web.zip) |
+| **Web (Portable)** | Single-File Offline HTML | [AetherCalc-v1.0.0-standalone.html](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-standalone.html) |
+
+> **Latest Release:** https://github.com/vachaspatimishraa/aether/releases/latest
 
 ---
 
 ## 🌟 Overview & Product Philosophy
 
-**AetherCalc Pro** (`com.aethercalc.pro`) is a flagship computational product engineered by **Elvyntra**. It combines laboratory-grade computational precision across 8 specialized mathematical engines with a luxury, high-contrast dark/light design system powered by 60 FPS spring physics and drifting mathematical glyph particles.
+**AetherCalc** (`com.aethercalc.pro`) is a flagship computational product engineered by **Elvyntra**. It combines laboratory-grade computational precision across 8 specialized mathematical engines with a luxury, high-contrast dark/light design system powered by 60 FPS spring physics and drifting mathematical glyph particles.
 
 ### Strict Palette Architectural Rule
-AetherCalc Pro enforces an uncompromising design rule: **strictly zero blue, zero red, and zero magenta tones anywhere in the software**.
+AetherCalc enforces an uncompromising design rule: **strictly zero blue, zero red, and zero magenta tones anywhere in the software**.
 - **Dark Palette (Obsidian Carbon):** Deep carbon matrix (`#090D0B`), Cyber Emerald (`#00E599`), Champagne Gold (`#FBBF24`), and Warm Ochre (`#F97316`).
 - **Light Palette (Platinum Alabaster):** Pure alabaster ground (`#F4F6F4`), Crisp White cards (`#FFFFFF`), Deep Forest Jade (`#047857`), Warm Amber (`#B45309`), Burnt Terracotta (`#C2410C`), and Deep Carbon Slate text (`#0E1712`).
 
@@ -92,7 +109,7 @@ AetherCalc Pro enforces an uncompromising design rule: **strictly zero blue, zer
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│  AETHER PRO  [About]              [SFX ON]  [☀️ LIGHT]  │  <-- Interactive Top Bar
+│  AETHER      [About]                        [☀️ LIGHT]  │  <-- Interactive Top Bar
 ├────────────────────────────────────────────────────────┤
 │  [🔬 Sci] [📈 Graph] [💻 Prog] [▦ Matrix] [⚡ Solve]...  │  <-- Mode Tab Navigation
 ├────────────────────────────────────────────────────────┤
@@ -114,7 +131,7 @@ AetherCalc Pro enforces an uncompromising design rule: **strictly zero blue, zer
 - **Interactive Top Bar:**
   - **Brand Logo & Title:** Tap to open the system architecture and about modal.
   - **Theme Control Button:** Seamlessly toggles between Obsidian Dark and Platinum Light modes with instant tree rebuild.
-  - **SFX / Haptic Control:** Interactive toggle between tactile haptic feedback (`SFX ON`) and silent operation (`MUTED`).
+  - **Tactile Haptics:** Crisp physical haptic feedback across calculator key presses.
 - **Spring-Scale Physics:** Every button press uses custom spring physics with micro-damping and instant visual response.
 - **Ambient Math Particle Canvas:** 60 FPS drifting background with mathematical glyphs ($\int, \sum, \pi, \sqrt{\phantom{x}}, e, \phi, \Delta, \lambda, \infty, \theta, \Omega$).
 
@@ -122,7 +139,7 @@ AetherCalc Pro enforces an uncompromising design rule: **strictly zero blue, zer
 
 ## 🚀 Play Store & Enterprise Packaging
 
-AetherCalc Pro is fully prepared for immediate publication to the **Google Play Console**:
+AetherCalc is fully prepared for immediate publication to the **Google Play Console**:
 
 | Requirement | Implementation Detail |
 | :--- | :--- |
@@ -235,7 +252,7 @@ aether/
 │       └── history_drawer.dart      # Calculation history tape
 ├── store_assets/                    # Play Store graphics (512x512 icon, banner)
 ├── test/
-│   └── widget_test.dart             # Smoke, theme toggle, and SFX tests
+│   └── widget_test.dart             # Smoke, theme toggle, and UI tests
 ├── web/                             # Flutter Web bootstrap & icons
 ├── web_standalone/
 │   ├── index.html                   # Zero-dependency single-file PWA
@@ -249,7 +266,7 @@ aether/
 
 ## 🔒 Security & Privacy Statement
 
-AetherCalc Pro does not collect, record, process, or transmit personal data of any kind.
+AetherCalc does not collect, record, process, or transmit personal data of any kind.
 - **No Internet Required:** The application operates completely offline.
 - **Zero Third-Party SDKs:** No advertising, analytics, crashlytics, or user-profiling frameworks.
 - **Safe for Students:** 100% compliant with COPPA and Google Play Families Policy.

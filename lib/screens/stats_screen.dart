@@ -103,6 +103,9 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 
   String _format(double d) {
+    if (!d.isFinite) return d.toString();
+    if (d == 0) return '0';
+    if (d.abs() >= 1e12 || d.abs() < 1e-6) return d.toStringAsExponential(4);
     if (d == d.roundToDouble()) return d.toInt().toString();
     return d.toStringAsFixed(4).replaceAll(RegExp(r'\.?0+$'), '');
   }
@@ -178,7 +181,21 @@ class _StatsScreenState extends State<StatsScreen> {
           const SizedBox(height: 14),
 
           // Statistics Grid Summary
-          if (stats.isNotEmpty) ...[
+          if (stats.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: LuxuryTheme.surfaceDark,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: LuxuryTheme.borderMuted),
+              ),
+              child: Text(
+                'Enter numeric values above to compute statistics.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 13),
+              ),
+            )
+          else ...[
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -192,7 +209,6 @@ class _StatsScreenState extends State<StatsScreen> {
               child: Column(
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       _buildStatCard('Sample Size (n)', '${stats['count']}', LuxuryTheme.goldPrimary),
                       _buildStatCard('Mean (μ)', _format(stats['mean']), LuxuryTheme.emeraldBright),
@@ -201,7 +217,6 @@ class _StatsScreenState extends State<StatsScreen> {
                   ),
                   Divider(color: LuxuryTheme.borderMuted, height: 20),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       _buildStatCard(
                         'Sample Std Dev (s)',
@@ -209,12 +224,12 @@ class _StatsScreenState extends State<StatsScreen> {
                         LuxuryTheme.goldWarm,
                       ),
                       _buildStatCard(
-                        'Population Std (σ)',
+                        'Pop Std (σ)',
                         _format(stats['popStd']),
                         LuxuryTheme.goldWarm,
                       ),
                       _buildStatCard(
-                        'Sample Variance (s²)',
+                        'Variance (s²)',
                         _format(stats['sampleVar']),
                         LuxuryTheme.textBright,
                       ),
@@ -222,15 +237,25 @@ class _StatsScreenState extends State<StatsScreen> {
                   ),
                   Divider(color: LuxuryTheme.borderMuted, height: 20),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       _buildStatCard('Min / Max', '${_format(stats['min'])} / ${_format(stats['max'])}', LuxuryTheme.textBright),
                       _buildStatCard('Range', _format(stats['range']), LuxuryTheme.textMuted),
                       _buildStatCard('IQR (Q3-Q1)', _format(stats['iqr']), LuxuryTheme.emeraldPrimary),
                     ],
                   ),
-                  if ((stats['modes'] as List<double>).isNotEmpty) ...[
+                  if (stats['geoMean'] != null) ...[
                     const SizedBox(height: 10),
+                    Text(
+                      'Geometric Mean: ${_format(stats['geoMean'])}',
+                      style: TextStyle(
+                        color: LuxuryTheme.emeraldBright,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                  if ((stats['modes'] as List<double>).isNotEmpty) ...[
+                    const SizedBox(height: 6),
                     Text(
                       'Mode(s): ${(stats['modes'] as List<double>).map(_format).join(', ')}',
                       style: TextStyle(
@@ -269,16 +294,21 @@ class _StatsScreenState extends State<StatsScreen> {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Text('n = ', style: TextStyle(color: LuxuryTheme.textBright, fontSize: 16)),
-                          Text('$_combN', style: TextStyle(color: LuxuryTheme.emeraldBright, fontWeight: FontWeight.bold, fontSize: 18)),
-                        ],
+                    SizedBox(
+                      width: 68,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('n = ', style: TextStyle(color: LuxuryTheme.textBright, fontSize: 16)),
+                            Text('$_combN', style: TextStyle(color: LuxuryTheme.emeraldBright, fontWeight: FontWeight.bold, fontSize: 18)),
+                          ],
+                        ),
                       ),
                     ),
                     Expanded(
-                      flex: 3,
                       child: Slider(
                         value: _combN.toDouble(),
                         min: 1,
@@ -297,16 +327,21 @@ class _StatsScreenState extends State<StatsScreen> {
                 ),
                 Row(
                   children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Text('r = ', style: TextStyle(color: LuxuryTheme.textBright, fontSize: 16)),
-                          Text('$_combR', style: TextStyle(color: LuxuryTheme.goldPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
-                        ],
+                    SizedBox(
+                      width: 68,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('r = ', style: TextStyle(color: LuxuryTheme.textBright, fontSize: 16)),
+                            Text('$_combR', style: TextStyle(color: LuxuryTheme.goldPrimary, fontWeight: FontWeight.bold, fontSize: 18)),
+                          ],
+                        ),
                       ),
                     ),
                     Expanded(
-                      flex: 3,
                       child: Slider(
                         value: _combR.toDouble(),
                         min: 0,
@@ -320,52 +355,70 @@ class _StatsScreenState extends State<StatsScreen> {
                 ),
                 const SizedBox(height: 10),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: LuxuryTheme.surfaceDark,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: LuxuryTheme.emeraldPrimary),
-                      ),
-                      child: Column(
-                        children: [
-                          Text('Combinations C(n, r)', style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 11)),
-                          const SizedBox(height: 2),
-                          Text(
-                            _format(nCr),
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: LuxuryTheme.emeraldBright,
-                              fontFamily: 'monospace',
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: LuxuryTheme.surfaceDark,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: LuxuryTheme.emeraldPrimary),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              'Combinations C(n, r)',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 11),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                _format(nCr),
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: LuxuryTheme.emeraldBright,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: LuxuryTheme.surfaceDark,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: LuxuryTheme.goldWarm),
-                      ),
-                      child: Column(
-                        children: [
-                          Text('Permutations P(n, r)', style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 11)),
-                          const SizedBox(height: 2),
-                          Text(
-                            _format(nPr),
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: LuxuryTheme.goldPrimary,
-                              fontFamily: 'monospace',
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: LuxuryTheme.surfaceDark,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: LuxuryTheme.goldWarm),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              'Permutations P(n, r)',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 11),
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                _format(nPr),
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: LuxuryTheme.goldPrimary,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
@@ -379,23 +432,29 @@ class _StatsScreenState extends State<StatsScreen> {
   }
 
   Widget _buildStatCard(String title, String val, Color color) {
-    return Column(
-      children: [
-        Text(
-          title,
-          style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 11),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          val,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-            fontFamily: 'monospace',
+    return Expanded(
+      child: Column(
+        children: [
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 11),
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              val,
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                fontFamily: 'monospace',
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

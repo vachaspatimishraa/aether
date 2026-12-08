@@ -26,16 +26,16 @@ class GlowingBadge extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: isActive ? effectiveActiveColor.withOpacity(0.15) : LuxuryTheme.surfaceDark,
+          color: isActive ? effectiveActiveColor.withValues(alpha: 0.15) : LuxuryTheme.surfaceDark,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isActive ? effectiveActiveColor.withOpacity(0.7) : LuxuryTheme.borderMuted,
+            color: isActive ? effectiveActiveColor.withValues(alpha: 0.7) : LuxuryTheme.borderMuted,
             width: 1.0,
           ),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: effectiveActiveColor.withOpacity(0.3),
+                    color: effectiveActiveColor.withValues(alpha: 0.3),
                     blurRadius: 8,
                     spreadRadius: 1,
                   )
@@ -49,14 +49,14 @@ class GlowingBadge extends StatelessWidget {
               Icon(
                 icon,
                 size: 13,
-                color: isActive ? activeColor : LuxuryTheme.textMuted,
+                color: isActive ? effectiveActiveColor : LuxuryTheme.textMuted,
               ),
               const SizedBox(width: 4),
             ],
             Text(
               text,
               style: TextStyle(
-                color: isActive ? activeColor : LuxuryTheme.textMuted,
+                color: isActive ? effectiveActiveColor : LuxuryTheme.textMuted,
                 fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                 fontSize: 12,
                 letterSpacing: 0.8,

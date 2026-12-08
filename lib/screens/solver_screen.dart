@@ -20,17 +20,17 @@ class _SolverScreenState extends State<SolverScreen> {
   // Linear 2x2 inputs:
   // a1*x + b1*y = c1
   // a2*x + b2*y = c2
-  double _l_a1 = 2.0, _l_b1 = 3.0, _l_c1 = 8.0;
-  double _l_a2 = 1.0, _l_b2 = -1.0, _l_c2 = -1.0;
+  double _lA1 = 2.0, _lB1 = 3.0, _lC1 = 8.0;
+  double _lA2 = 1.0, _lB2 = -1.0, _lC2 = -1.0;
   Map<String, dynamic>? _linearResult;
 
   // Linear 3x3 inputs:
   // a1*x + b1*y + c1*z = d1
   // a2*x + b2*y + c2*z = d2
   // a3*x + b3*y + c3*z = d3
-  double _m_a1 = 1, _m_b1 = 2, _m_c1 = -1, _m_d1 = 2;
-  double _m_a2 = 2, _m_b2 = -1, _m_c2 = 1, _m_d2 = 3;
-  double _m_a3 = 3, _m_b3 = 1, _m_c3 = -2, _m_d3 = 1;
+  double _mA1 = 1, _mB1 = 2, _mC1 = -1, _mD1 = 2;
+  double _mA2 = 2, _mB2 = -1, _mC2 = 1, _mD2 = 3;
+  double _mA3 = 3, _mB3 = 1, _mC3 = -2, _mD3 = 1;
   Map<String, dynamic>? _linear3x3Result;
 
   // Cubic inputs: ax³ + bx² + cx + d = 0
@@ -43,71 +43,69 @@ class _SolverScreenState extends State<SolverScreen> {
     _solveQuadratic();
   }
 
-  void _solveQuadratic() {
-    if (_qa == 0) {
-      if (_qb == 0) {
-        setState(() {
-          _quadResult = {'type': 'Degenerate', 'text': _qc == 0 ? 'Infinite solutions' : 'No solution'};
-        });
-      } else {
-        final r = -_qc / _qb;
-        setState(() {
-          _quadResult = {
-            'type': 'Linear Solution',
-            'roots': ['x = ${_format(r)}'],
-            'disc': null,
-          };
-        });
+  Map<String, dynamic> _computeQuadratic(double a, double b, double c) {
+    if (a == 0) {
+      if (b == 0) {
+        return {
+          'type': 'Degenerate',
+          'roots': [c == 0 ? 'Infinite solutions (0 = 0)' : 'No solution'],
+          'disc': null,
+        };
       }
-      return;
+      final r = -c / b;
+      return {
+        'type': 'Linear Solution (a = 0)',
+        'roots': ['x = ${_format(r)}'],
+        'disc': null,
+      };
     }
 
-    final d = _qb * _qb - 4 * _qa * _qc;
-    final h = -_qb / (2 * _qa);
-    final k = _qc - (_qb * _qb) / (4 * _qa);
+    final d = b * b - 4 * a * c;
+    final h = -b / (2 * a);
+    final k = c - (b * b) / (4 * a);
 
-    if (d > 0) {
-      final r1 = (-_qb + math.sqrt(d)) / (2 * _qa);
-      final r2 = (-_qb - math.sqrt(d)) / (2 * _qa);
-      setState(() {
-        _quadResult = {
-          'type': 'Two Real Distinct Roots',
-          'roots': ['x₁ = ${_format(r1)}', 'x₂ = ${_format(r2)}'],
-          'disc': d,
-          'vertex': '(${_format(h)}, ${_format(k)})',
-        };
-      });
-    } else if (d == 0) {
-      final r = -_qb / (2 * _qa);
-      setState(() {
-        _quadResult = {
-          'type': 'One Repeated Real Root',
-          'roots': ['x = ${_format(r)}'],
-          'disc': d,
-          'vertex': '(${_format(h)}, ${_format(k)})',
-        };
-      });
+    if (d > 1e-12) {
+      final r1 = (-b + math.sqrt(d)) / (2 * a);
+      final r2 = (-b - math.sqrt(d)) / (2 * a);
+      return {
+        'type': 'Two Real Distinct Roots',
+        'roots': ['x₁ = ${_format(r1)}', 'x₂ = ${_format(r2)}'],
+        'disc': d,
+        'vertex': '(${_format(h)}, ${_format(k)})',
+      };
+    } else if (d.abs() <= 1e-12) {
+      final r = -b / (2 * a);
+      return {
+        'type': 'One Repeated Real Root',
+        'roots': ['x = ${_format(r)}'],
+        'disc': 0.0,
+        'vertex': '(${_format(h)}, ${_format(k)})',
+      };
     } else {
-      final real = -_qb / (2 * _qa);
-      final imag = math.sqrt(-d) / (2 * _qa.abs());
-      setState(() {
-        _quadResult = {
-          'type': 'Two Complex Conjugate Roots',
-          'roots': [
-            'x₁ = ${_format(real)} + ${_format(imag)} i',
-            'x₂ = ${_format(real)} - ${_format(imag)} i',
-          ],
-          'disc': d,
-          'vertex': '(${_format(h)}, ${_format(k)})',
-        };
-      });
+      final real = -b / (2 * a);
+      final imag = math.sqrt(-d) / (2 * a.abs());
+      return {
+        'type': 'Two Complex Conjugate Roots',
+        'roots': [
+          'x₁ = ${_format(real)} + ${_format(imag)} i',
+          'x₂ = ${_format(real)} - ${_format(imag)} i',
+        ],
+        'disc': d,
+        'vertex': '(${_format(h)}, ${_format(k)})',
+      };
     }
   }
 
+  void _solveQuadratic() {
+    setState(() {
+      _quadResult = _computeQuadratic(_qa, _qb, _qc);
+    });
+  }
+
   void _solveLinear() {
-    final det = _l_a1 * _l_b2 - _l_b1 * _l_a2;
+    final det = _lA1 * _lB2 - _lB1 * _lA2;
     if (det.abs() < 1e-12) {
-      final detX = _l_c1 * _l_b2 - _l_b1 * _l_c2;
+      final detX = _lC1 * _lB2 - _lB1 * _lC2;
       setState(() {
         _linearResult = {
           'type': detX.abs() < 1e-12 ? 'Infinite Solutions' : 'No Solution (Parallel lines)',
@@ -116,8 +114,8 @@ class _SolverScreenState extends State<SolverScreen> {
       return;
     }
 
-    final detX = _l_c1 * _l_b2 - _l_b1 * _l_c2;
-    final detY = _l_a1 * _l_c2 - _l_c1 * _l_a2;
+    final detX = _lC1 * _lB2 - _lB1 * _lC2;
+    final detY = _lA1 * _lC2 - _lC1 * _lA2;
     final x = detX / det;
     final y = detY / det;
 
@@ -141,9 +139,9 @@ class _SolverScreenState extends State<SolverScreen> {
 
   void _solveLinear3x3() {
     final d = _det3(
-      _m_a1, _m_b1, _m_c1,
-      _m_a2, _m_b2, _m_c2,
-      _m_a3, _m_b3, _m_c3,
+      _mA1, _mB1, _mC1,
+      _mA2, _mB2, _mC2,
+      _mA3, _mB3, _mC3,
     );
 
     if (d.abs() < 1e-12) {
@@ -154,19 +152,19 @@ class _SolverScreenState extends State<SolverScreen> {
     }
 
     final dx = _det3(
-      _m_d1, _m_b1, _m_c1,
-      _m_d2, _m_b2, _m_c2,
-      _m_d3, _m_b3, _m_c3,
+      _mD1, _mB1, _mC1,
+      _mD2, _mB2, _mC2,
+      _mD3, _mB3, _mC3,
     );
     final dy = _det3(
-      _m_a1, _m_d1, _m_c1,
-      _m_a2, _m_d2, _m_c2,
-      _m_a3, _m_d3, _m_c3,
+      _mA1, _mD1, _mC1,
+      _mA2, _mD2, _mC2,
+      _mA3, _mD3, _mC3,
     );
     final dz = _det3(
-      _m_a1, _m_b1, _m_d1,
-      _m_a2, _m_b2, _m_d2,
-      _m_a3, _m_b3, _m_d3,
+      _mA1, _mB1, _mD1,
+      _mA2, _mB2, _mD2,
+      _mA3, _mB3, _mD3,
     );
 
     setState(() {
@@ -182,7 +180,14 @@ class _SolverScreenState extends State<SolverScreen> {
 
   void _solveCubic() {
     if (_ca == 0) {
-      _solveQuadratic();
+      final fallback = _computeQuadratic(_cb, _cc, _cd);
+      setState(() {
+        _cubicResult = {
+          'type': 'Degenerate Cubic (a = 0) • ${fallback['type']}',
+          'roots': fallback['roots'] ?? <String>[],
+          'disc': fallback['disc'],
+        };
+      });
       return;
     }
     // Cardano-Vieta formula for ax³ + bx² + cx + d = 0
@@ -192,7 +197,7 @@ class _SolverScreenState extends State<SolverScreen> {
     final disc = (q * q) / 4.0 + (p * p * p) / 27.0;
 
     List<String> roots = [];
-    if (disc > 0) {
+    if (disc > 1e-12) {
       // One real root and two complex conjugate
       final u = _cbrt(-q / 2.0 + math.sqrt(disc));
       final v = _cbrt(-q / 2.0 - math.sqrt(disc));
@@ -204,19 +209,24 @@ class _SolverScreenState extends State<SolverScreen> {
         'x₂ = ${_format(realPart)} + ${_format(imagPart)}i',
         'x₃ = ${_format(realPart)} - ${_format(imagPart)}i',
       ];
-    } else if (disc == 0) {
+    } else if (disc.abs() <= 1e-12) {
       // Multiple real roots
-      final u = _cbrt(-q / 2.0);
-      final r1 = 2.0 * u - b / 3.0;
-      final r2 = -u - b / 3.0;
-      roots = [
-        'x₁ = ${_format(r1)}',
-        'x₂ = x₃ = ${_format(r2)}',
-      ];
+      if (p.abs() <= 1e-12 && q.abs() <= 1e-12) {
+        final r1 = -b / 3.0;
+        roots = ['x₁ = x₂ = x₃ = ${_format(r1)}'];
+      } else {
+        final u = _cbrt(-q / 2.0);
+        final r1 = 2.0 * u - b / 3.0;
+        final r2 = -u - b / 3.0;
+        roots = [
+          'x₁ = ${_format(r1)}',
+          'x₂ = x₃ = ${_format(r2)}',
+        ];
+      }
     } else {
       // Three distinct real roots (casus irreducibilis)
       final r = math.sqrt(-(p * p * p) / 27.0);
-      final phi = math.acos((-q / (2.0 * r)).clamp(-1.0, 1.0));
+      final phi = r == 0 ? 0.0 : math.acos((-q / (2.0 * r)).clamp(-1.0, 1.0));
       final m = 2.0 * _cbrt(r);
       final r1 = m * math.cos(phi / 3.0) - b / 3.0;
       final r2 = m * math.cos((phi + 2.0 * math.pi) / 3.0) - b / 3.0;
@@ -243,7 +253,10 @@ class _SolverScreenState extends State<SolverScreen> {
   }
 
   String _format(double v) {
-    if (v == v.roundToDouble()) return v.toInt().toString();
+    if (!v.isFinite) return v.toString();
+    if (v == 0) return '0';
+    if (v.abs() >= 1e12) return v.toStringAsExponential(4);
+    if ((v - v.roundToDouble()).abs() < 1e-9) return v.round().toString();
     return v.toStringAsFixed(4).replaceAll(RegExp(r'\.?0+$'), '');
   }
 
@@ -356,12 +369,14 @@ class _SolverScreenState extends State<SolverScreen> {
                       children: [
                         Icon(Icons.check_circle_outline, color: LuxuryTheme.emeraldBright, size: 20),
                         const SizedBox(width: 8),
-                        Text(
-                          _quadResult!['type'] as String,
-                          style: TextStyle(
-                            color: LuxuryTheme.emeraldBright,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
+                        Expanded(
+                          child: Text(
+                            _quadResult!['type'] as String,
+                            style: TextStyle(
+                              color: LuxuryTheme.emeraldBright,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
                           ),
                         ),
                       ],
@@ -494,29 +509,29 @@ class _SolverScreenState extends State<SolverScreen> {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      _buildNumInput('a₁', _l_a1, (v) { _l_a1 = v; _solveLinear(); }),
+                      _buildNumInput('a₁', _lA1, (v) { _lA1 = v; _solveLinear(); }),
                       const SizedBox(width: 6),
                       Text('x +', style: TextStyle(color: LuxuryTheme.textMuted)),
                       const SizedBox(width: 6),
-                      _buildNumInput('b₁', _l_b1, (v) { _l_b1 = v; _solveLinear(); }),
+                      _buildNumInput('b₁', _lB1, (v) { _lB1 = v; _solveLinear(); }),
                       const SizedBox(width: 6),
                       Text('y =', style: TextStyle(color: LuxuryTheme.textMuted)),
                       const SizedBox(width: 6),
-                      _buildNumInput('c₁', _l_c1, (v) { _l_c1 = v; _solveLinear(); }),
+                      _buildNumInput('c₁', _lC1, (v) { _lC1 = v; _solveLinear(); }),
                     ],
                   ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      _buildNumInput('a₂', _l_a2, (v) { _l_a2 = v; _solveLinear(); }),
+                      _buildNumInput('a₂', _lA2, (v) { _lA2 = v; _solveLinear(); }),
                       const SizedBox(width: 6),
                       Text('x +', style: TextStyle(color: LuxuryTheme.textMuted)),
                       const SizedBox(width: 6),
-                      _buildNumInput('b₂', _l_b2, (v) { _l_b2 = v; _solveLinear(); }),
+                      _buildNumInput('b₂', _lB2, (v) { _lB2 = v; _solveLinear(); }),
                       const SizedBox(width: 6),
                       Text('y =', style: TextStyle(color: LuxuryTheme.textMuted)),
                       const SizedBox(width: 6),
-                      _buildNumInput('c₂', _l_c2, (v) { _l_c2 = v; _solveLinear(); }),
+                      _buildNumInput('c₂', _lC2, (v) { _lC2 = v; _solveLinear(); }),
                     ],
                   ),
                 ],
@@ -597,45 +612,45 @@ class _SolverScreenState extends State<SolverScreen> {
                   // Eq 1
                   Row(
                     children: [
-                      _buildNumInput('a₁', _m_a1, (v) { _m_a1 = v; _solveLinear3x3(); }),
+                      _buildNumInput('a₁', _mA1, (v) { _mA1 = v; _solveLinear3x3(); }),
                       const SizedBox(width: 4),
-                      _buildNumInput('b₁', _m_b1, (v) { _m_b1 = v; _solveLinear3x3(); }),
+                      _buildNumInput('b₁', _mB1, (v) { _mB1 = v; _solveLinear3x3(); }),
                       const SizedBox(width: 4),
-                      _buildNumInput('c₁', _m_c1, (v) { _m_c1 = v; _solveLinear3x3(); }),
+                      _buildNumInput('c₁', _mC1, (v) { _mC1 = v; _solveLinear3x3(); }),
                       const SizedBox(width: 4),
                       Text('=', style: TextStyle(color: LuxuryTheme.textMuted)),
                       const SizedBox(width: 4),
-                      _buildNumInput('d₁', _m_d1, (v) { _m_d1 = v; _solveLinear3x3(); }),
+                      _buildNumInput('d₁', _mD1, (v) { _mD1 = v; _solveLinear3x3(); }),
                     ],
                   ),
                   const SizedBox(height: 8),
                   // Eq 2
                   Row(
                     children: [
-                      _buildNumInput('a₂', _m_a2, (v) { _m_a2 = v; _solveLinear3x3(); }),
+                      _buildNumInput('a₂', _mA2, (v) { _mA2 = v; _solveLinear3x3(); }),
                       const SizedBox(width: 4),
-                      _buildNumInput('b₂', _m_b2, (v) { _m_b2 = v; _solveLinear3x3(); }),
+                      _buildNumInput('b₂', _mB2, (v) { _mB2 = v; _solveLinear3x3(); }),
                       const SizedBox(width: 4),
-                      _buildNumInput('c₂', _m_c2, (v) { _m_c2 = v; _solveLinear3x3(); }),
+                      _buildNumInput('c₂', _mC2, (v) { _mC2 = v; _solveLinear3x3(); }),
                       const SizedBox(width: 4),
                       Text('=', style: TextStyle(color: LuxuryTheme.textMuted)),
                       const SizedBox(width: 4),
-                      _buildNumInput('d₂', _m_d2, (v) { _m_d2 = v; _solveLinear3x3(); }),
+                      _buildNumInput('d₂', _mD2, (v) { _mD2 = v; _solveLinear3x3(); }),
                     ],
                   ),
                   const SizedBox(height: 8),
                   // Eq 3
                   Row(
                     children: [
-                      _buildNumInput('a₃', _m_a3, (v) { _m_a3 = v; _solveLinear3x3(); }),
+                      _buildNumInput('a₃', _mA3, (v) { _mA3 = v; _solveLinear3x3(); }),
                       const SizedBox(width: 4),
-                      _buildNumInput('b₃', _m_b3, (v) { _m_b3 = v; _solveLinear3x3(); }),
+                      _buildNumInput('b₃', _mB3, (v) { _mB3 = v; _solveLinear3x3(); }),
                       const SizedBox(width: 4),
-                      _buildNumInput('c₃', _m_c3, (v) { _m_c3 = v; _solveLinear3x3(); }),
+                      _buildNumInput('c₃', _mC3, (v) { _mC3 = v; _solveLinear3x3(); }),
                       const SizedBox(width: 4),
                       Text('=', style: TextStyle(color: LuxuryTheme.textMuted)),
                       const SizedBox(width: 4),
-                      _buildNumInput('d₃', _m_d3, (v) { _m_d3 = v; _solveLinear3x3(); }),
+                      _buildNumInput('d₃', _mD3, (v) { _mD3 = v; _solveLinear3x3(); }),
                     ],
                   ),
                 ],
@@ -711,6 +726,7 @@ class _SolverScreenState extends State<SolverScreen> {
   Widget _buildNumInput(String label, double initialVal, ValueChanged<double> onChanged) {
     return Expanded(
       child: TextFormField(
+        key: ValueKey('solver_${_solverType}_$label'),
         initialValue: _format(initialVal),
         keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
         textAlign: TextAlign.center,

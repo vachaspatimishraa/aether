@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>AetherCalc Pro • Ultra Scientific Engine</title>
+  <title>AetherCalc • Ultra Scientific Engine</title>
   <meta name="theme-color" content="#090D0B">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -729,12 +729,11 @@
       <div class="brand-group">
         <div class="brand-icon">∞</div>
         <div class="brand-text">
-          <h1>AETHER <span class="badge-pro">PRO</span></h1>
+          <h1>AETHERCALC</h1>
           <p><strong style="color:var(--gold-warm); letter-spacing:0.8px;">ELVYNTRA</strong> • Precision Analytical Engine</p>
         </div>
       </div>
       <div class="header-actions">
-        <button class="btn-pill" id="btn-sfx-toggle" title="Toggle Sound Feedback">🔊 SFX</button>
         <button class="btn-pill" id="btn-theme-toggle" title="Toggle Light/Dark Theme">☀️ Light</button>
         <button class="btn-pill gold" id="btn-constants" title="Physical & Mathematical Constants">⚛ Constants</button>
         <button class="btn-pill" id="btn-tape" title="Calculation History Tape">🕒 History</button>
@@ -1082,27 +1081,6 @@
   </div>
 
   <script>
-    /* Audio Synthesis for Luxury Haptic Keypress Feedback */
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    let isSfxMuted = false;
-    function playClickSound(freq = 480, type = 'sine') {
-      if (isSfxMuted) return;
-      try {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(freq * 0.5, audioCtx.currentTime + 0.04);
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.04);
-      } catch (e) {}
-    }
-
     /* Ambient Particle Canvas */
     const pCanvas = document.getElementById('particle-canvas');
     const pCtx = pCanvas.getContext('2d');
@@ -1155,7 +1133,6 @@
     const views = document.querySelectorAll('.screen-view');
     tabs.forEach(tab => {
       tab.addEventListener('click', () => {
-        playClickSound(600);
         tabs.forEach(t => t.classList.remove('active'));
         views.forEach(v => v.classList.remove('active'));
         tab.classList.add('active');
@@ -1249,7 +1226,6 @@
 
     document.querySelectorAll('#scientific-keypad button').forEach(btn => {
       btn.addEventListener('click', () => {
-        playClickSound(520);
         const val = btn.dataset.val;
         const act = btn.dataset.action;
 
@@ -1285,7 +1261,6 @@
     // Memory Keys
     document.querySelectorAll('.mem-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        playClickSound(640);
         const mem = btn.dataset.mem;
         const curr = evaluateExpression(currentExpr);
         if (mem === 'MC') {
@@ -1460,7 +1435,6 @@
 
     document.querySelectorAll('[data-prog-digit]').forEach(b => {
       b.addEventListener('click', () => {
-        playClickSound(580);
         const d = parseInt(b.dataset.progDigit, 16);
         progVal = ((progVal * 16) + d) >>> 0;
         updateProgView();
@@ -1584,19 +1558,9 @@
       cList.appendChild(item);
     });
 
-    /* SFX Sound Toggle */
-    const sfxBtn = document.getElementById('btn-sfx-toggle');
-    sfxBtn.addEventListener('click', () => {
-      isSfxMuted = !isSfxMuted;
-      sfxBtn.innerHTML = isSfxMuted ? '🔇 Muted' : '🔊 SFX';
-      sfxBtn.classList.toggle('active', !isSfxMuted);
-      if (!isSfxMuted) playClickSound(520, 'sine');
-    });
-
     /* Theme Control Toggle (Dark <-> Light) */
     const themeToggleBtn = document.getElementById('btn-theme-toggle');
     themeToggleBtn.addEventListener('click', () => {
-      playClickSound(580, 'sine');
       const isLight = document.body.classList.toggle('light-theme');
       themeToggleBtn.innerHTML = isLight ? '🌙 Dark' : '☀️ Light';
       themeToggleBtn.classList.toggle('active', isLight);

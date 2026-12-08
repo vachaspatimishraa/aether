@@ -116,6 +116,12 @@ class MatrixModel {
     final det = determinant();
     if (det.abs() < 1e-12) return null; // Singular
 
+    if (rows == 1) {
+      return MatrixModel(1, 1, [
+        [1.0 / det]
+      ]);
+    }
+
     if (rows == 2) {
       final res = MatrixModel(2, 2);
       res.data[0][0] = data[1][1] / det;

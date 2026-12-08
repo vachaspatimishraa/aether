@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# AetherCalc Pro - Universal Runner (Linux & Browser)
+# AetherCalc - Universal Runner (Linux & Browser)
 # ==============================================================================
 
 set -e
@@ -8,7 +8,7 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$PROJECT_DIR"
 
 echo "=========================================================="
-echo "   AETHERCALC PRO • Ultra Scientific & Analytical Engine  "
+echo "     AETHERCALC • Ultra Scientific & Analytical Engine    "
 echo "=========================================================="
 echo ""
 echo "Select execution mode:"
@@ -32,7 +32,7 @@ case "$choice" in
     ;;
   2)
     PORT=8080
-    echo "Starting local web server for AetherCalc Pro at http://localhost:$PORT..."
+    echo "Starting local web server for AetherCalc at http://localhost:$PORT..."
     echo "Press Ctrl+C to stop."
     python3 -m http.server "$PORT" -d "$PROJECT_DIR/build/web"
     ;;

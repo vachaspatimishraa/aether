@@ -87,7 +87,7 @@ class HistoryDrawer extends StatelessWidget {
                         Icon(
                           Icons.receipt_long_outlined,
                           size: 56,
-                          color: LuxuryTheme.emeraldPrimary.withOpacity(0.3),
+                          color: LuxuryTheme.emeraldPrimary.withValues(alpha: 0.3),
                         ),
                         const SizedBox(height: 12),
                         Text(

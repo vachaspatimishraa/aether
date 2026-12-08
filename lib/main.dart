@@ -43,7 +43,7 @@ class AetherCalcApp extends StatelessWidget {
           ),
         );
         return MaterialApp(
-          title: 'AetherCalc Pro - Ultra Scientific',
+          title: 'AetherCalc - Ultra Scientific',
           debugShowCheckedModeBanner: false,
           theme: LuxuryTheme.themeData,
           home: const MainCalculatorHome(),
@@ -64,7 +64,6 @@ class _MainCalculatorHomeState extends State<MainCalculatorHome>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final List<HistoryItem> _history = [];
-  bool _isHapticSoundEnabled = true;
 
   final List<({String title, IconData icon})> _modes = [
     (title: 'Scientific', icon: Icons.calculate),
@@ -93,38 +92,6 @@ class _MainCalculatorHomeState extends State<MainCalculatorHome>
     LuxuryTheme.isDarkNotifier.removeListener(_onThemeChanged);
     _tabController.dispose();
     super.dispose();
-  }
-
-  void _toggleHaptics() {
-    setState(() {
-      _isHapticSoundEnabled = !_isHapticSoundEnabled;
-    });
-    if (_isHapticSoundEnabled) {
-      HapticFeedback.mediumImpact();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Tactile Haptics & SFX: ACTIVE',
-            style: TextStyle(color: LuxuryTheme.emeraldBright, fontWeight: FontWeight.bold),
-          ),
-          backgroundColor: LuxuryTheme.surfaceCardElevated,
-          duration: const Duration(milliseconds: 1200),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Tactile Haptics & SFX: MUTED',
-            style: TextStyle(color: LuxuryTheme.textMuted),
-          ),
-          backgroundColor: LuxuryTheme.surfaceCardElevated,
-          duration: const Duration(milliseconds: 1200),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
   }
 
   void _showAboutModal() {
@@ -192,7 +159,7 @@ class _MainCalculatorHomeState extends State<MainCalculatorHome>
             decoration: BoxDecoration(
               color: LuxuryTheme.goldSubtle,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: LuxuryTheme.goldWarm.withOpacity(0.6), width: 1.0),
+              border: Border.all(color: LuxuryTheme.goldWarm.withValues(alpha: 0.6), width: 1.0),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -214,7 +181,7 @@ class _MainCalculatorHomeState extends State<MainCalculatorHome>
           const SizedBox(height: 14),
 
           Text(
-            'AETHERCALC PRO',
+            'AETHERCALC',
             style: TextStyle(
               fontWeight: FontWeight.w900,
               letterSpacing: 2.5,
@@ -290,9 +257,9 @@ class _MainCalculatorHomeState extends State<MainCalculatorHome>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.5), width: 1.0),
+        border: Border.all(color: color.withValues(alpha: 0.5), width: 1.0),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -373,95 +340,76 @@ class _MainCalculatorHomeState extends State<MainCalculatorHome>
       child: Row(
         children: [
           // Logo & Glowing Brand Pill (Clickable -> About System Sheet)
-          GestureDetector(
-            onTap: _showAboutModal,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [LuxuryTheme.emeraldPrimary, LuxuryTheme.goldPrimary],
-                    ),
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                        color: LuxuryTheme.emeraldGlow,
-                        blurRadius: 10,
-                        spreadRadius: 1,
+          Expanded(
+            child: GestureDetector(
+              onTap: _showAboutModal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [LuxuryTheme.emeraldPrimary, LuxuryTheme.goldPrimary],
                       ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.all_inclusive,
-                    color: Color(0xFF042014),
-                    size: 20,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          'AETHER',
-                          style: TextStyle(
-                            fontFamily: 'sans-serif',
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 2.0,
-                            fontSize: 16,
-                            color: LuxuryTheme.textBright,
-                          ),
+                      borderRadius: BorderRadius.circular(10),
+                      boxShadow: [
+                        BoxShadow(
+                          color: LuxuryTheme.emeraldGlow,
+                          blurRadius: 10,
+                          spreadRadius: 1,
                         ),
-                        const SizedBox(width: 4),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
-                          decoration: BoxDecoration(
-                            color: LuxuryTheme.emeraldSubtle,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: LuxuryTheme.emeraldPrimary, width: 0.8),
-                          ),
-                          child: Text(
-                            'PRO',
-                            style: TextStyle(
-                              color: LuxuryTheme.emeraldBright,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.0,
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.all_inclusive,
+                      color: Color(0xFF042014),
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                'AETHER',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: 'sans-serif',
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 2.0,
+                                  fontSize: 16,
+                                  color: LuxuryTheme.textBright,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
-                    Row(
-                      children: [
                         Text(
-                          'ELVYNTRA',
+                          'ELVYNTRA • Analytical Engine',
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
                           style: TextStyle(
                             fontSize: 9,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w700,
                             color: LuxuryTheme.goldWarm,
-                            letterSpacing: 0.8,
-                          ),
-                        ),
-                        Text(
-                          ' • Analytical Engine',
-                          style: TextStyle(
-                            fontSize: 9,
-                            color: LuxuryTheme.textMuted,
-                            letterSpacing: 0.3,
+                            letterSpacing: 0.4,
                           ),
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
           ),
-          const Spacer(),
+          const SizedBox(width: 8),
 
           // Theme Toggle Button (Dark <-> Light)
           GestureDetector(
@@ -507,53 +455,6 @@ class _MainCalculatorHomeState extends State<MainCalculatorHome>
                       fontWeight: FontWeight.w800,
                       color: LuxuryTheme.isDark ? LuxuryTheme.goldPrimary : LuxuryTheme.emeraldPrimary,
                       letterSpacing: 0.8,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-
-          // Audio & Haptic Interactive Toggle
-          GestureDetector(
-            onTap: _toggleHaptics,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              decoration: BoxDecoration(
-                color: _isHapticSoundEnabled ? LuxuryTheme.emeraldSubtle : LuxuryTheme.surfaceCard,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: _isHapticSoundEnabled ? LuxuryTheme.emeraldPrimary : LuxuryTheme.borderMuted,
-                  width: 1.0,
-                ),
-                boxShadow: _isHapticSoundEnabled
-                    ? [
-                        BoxShadow(
-                          color: LuxuryTheme.emeraldGlow,
-                          blurRadius: 6,
-                          spreadRadius: 0.5,
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _isHapticSoundEnabled ? Icons.volume_up : Icons.volume_off_outlined,
-                    size: 14,
-                    color: _isHapticSoundEnabled ? LuxuryTheme.emeraldBright : LuxuryTheme.textMuted,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    _isHapticSoundEnabled ? 'SFX ON' : 'MUTED',
-                    style: TextStyle(
-                      fontSize: 9,
-                      fontWeight: FontWeight.bold,
-                      color: _isHapticSoundEnabled ? LuxuryTheme.emeraldBright : LuxuryTheme.textMuted,
-                      letterSpacing: 0.5,
                     ),
                   ),
                 ],

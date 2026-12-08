@@ -18,6 +18,7 @@ class _ProgrammerScreenState extends State<ProgrammerScreen> {
   BigInt _currentValue = BigInt.from(42);
   BigInt? _storedValue;
   String? _pendingOp;
+  bool _showHighBits = false;
 
   int get _bitCount {
     switch (_wordSize) {
@@ -105,44 +106,51 @@ class _ProgrammerScreenState extends State<ProgrammerScreen> {
         _currentValue = (~_currentValue) & _bitMask;
         return;
       }
+      if (_storedValue != null && _pendingOp != null) {
+        _applyPendingOp();
+      }
       _storedValue = _currentValue;
       _pendingOp = op;
       _currentValue = BigInt.zero;
     });
   }
 
+  void _applyPendingOp() {
+    final a = _storedValue!;
+    final b = _currentValue;
+    switch (_pendingOp) {
+      case 'AND':
+        _currentValue = (a & b) & _bitMask;
+        break;
+      case 'OR':
+        _currentValue = (a | b) & _bitMask;
+        break;
+      case 'XOR':
+        _currentValue = (a ^ b) & _bitMask;
+        break;
+      case 'NAND':
+        _currentValue = (~(a & b)) & _bitMask;
+        break;
+      case 'NOR':
+        _currentValue = (~(a | b)) & _bitMask;
+        break;
+      case '<<':
+        final shift = b >= BigInt.from(64) ? 64 : b.toInt();
+        _currentValue = (a << shift) & _bitMask;
+        break;
+      case '>>':
+        final shift = b >= BigInt.from(64) ? 64 : b.toInt();
+        _currentValue = (a >> shift) & _bitMask;
+        break;
+    }
+    _storedValue = null;
+    _pendingOp = null;
+  }
+
   void _onEquals() {
     if (_storedValue == null || _pendingOp == null) return;
     setState(() {
-      final a = _storedValue!;
-      final b = _currentValue;
-      switch (_pendingOp) {
-        case 'AND':
-          _currentValue = (a & b) & _bitMask;
-          break;
-        case 'OR':
-          _currentValue = (a | b) & _bitMask;
-          break;
-        case 'XOR':
-          _currentValue = (a ^ b) & _bitMask;
-          break;
-        case 'NAND':
-          _currentValue = (~(a & b)) & _bitMask;
-          break;
-        case 'NOR':
-          _currentValue = (~(a | b)) & _bitMask;
-          break;
-        case '<<':
-          final shift = b.toInt();
-          _currentValue = (a << (shift > 64 ? 64 : shift)) & _bitMask;
-          break;
-        case '>>':
-          final shift = b.toInt();
-          _currentValue = (a >> (shift > 64 ? 64 : shift)) & _bitMask;
-          break;
-      }
-      _storedValue = null;
-      _pendingOp = null;
+      _applyPendingOp();
     });
   }
 
@@ -201,7 +209,6 @@ class _ProgrammerScreenState extends State<ProgrammerScreen> {
             children: [
               // Word size selector
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'WORD SIZE',
@@ -212,19 +219,42 @@ class _ProgrammerScreenState extends State<ProgrammerScreen> {
                       letterSpacing: 1.0,
                     ),
                   ),
-                  Row(
-                    children: [
-                      _buildWordSizeBadge(WordSize.qword, 'QWORD (64)'),
-                      const SizedBox(width: 6),
-                      _buildWordSizeBadge(WordSize.dword, 'DWORD (32)'),
-                      const SizedBox(width: 6),
-                      _buildWordSizeBadge(WordSize.word, 'WORD (16)'),
-                      const SizedBox(width: 6),
-                      _buildWordSizeBadge(WordSize.byte, 'BYTE (8)'),
-                    ],
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      reverse: true,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildWordSizeBadge(WordSize.qword, 'QWORD (64)'),
+                          const SizedBox(width: 6),
+                          _buildWordSizeBadge(WordSize.dword, 'DWORD (32)'),
+                          const SizedBox(width: 6),
+                          _buildWordSizeBadge(WordSize.word, 'WORD (16)'),
+                          const SizedBox(width: 6),
+                          _buildWordSizeBadge(WordSize.byte, 'BYTE (8)'),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
+              if (_storedValue != null && _pendingOp != null) ...[
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    '${_formatValueInBase(_storedValue!, _activeBase)} $_pendingOp',
+                    style: TextStyle(
+                      color: LuxuryTheme.goldPrimary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'monospace',
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 12),
 
               // Bases row
@@ -255,23 +285,47 @@ class _ProgrammerScreenState extends State<ProgrammerScreen> {
                 children: [
                   Icon(Icons.tune, color: LuxuryTheme.goldWarm, size: 14),
                   const SizedBox(width: 6),
-                  Text(
-                    'BIT FLIPPER (Tap to toggle individual bit)',
-                    style: TextStyle(
-                      color: LuxuryTheme.goldWarm,
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.8,
+                  Expanded(
+                    child: Text(
+                      'BIT FLIPPER (Tap to toggle individual bit)',
+                      style: TextStyle(
+                        color: LuxuryTheme.goldWarm,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.8,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const Spacer(),
-                  Text(
-                    'MSB ➔ LSB',
-                    style: TextStyle(
-                      color: LuxuryTheme.textSubtle,
-                      fontSize: 10,
+                  if (_wordSize == WordSize.qword) ...[
+                    const SizedBox(width: 6),
+                    GestureDetector(
+                      onTap: () => setState(() => _showHighBits = !_showHighBits),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: LuxuryTheme.emeraldSubtle,
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: LuxuryTheme.emeraldPrimary),
+                        ),
+                        child: Text(
+                          _showHighBits ? 'HI 63..32' : 'LO 31..0',
+                          style: TextStyle(
+                            color: LuxuryTheme.emeraldBright,
+                            fontSize: 9,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ] else
+                    Text(
+                      'MSB ➔ LSB',
+                      style: TextStyle(
+                        color: LuxuryTheme.textSubtle,
+                        fontSize: 10,
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: 6),
@@ -378,7 +432,7 @@ class _ProgrammerScreenState extends State<ProgrammerScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
         decoration: BoxDecoration(
-          color: active ? LuxuryTheme.emeraldPrimary.withOpacity(0.2) : LuxuryTheme.surfaceDark,
+          color: active ? LuxuryTheme.emeraldPrimary.withValues(alpha: 0.2) : LuxuryTheme.surfaceDark,
           borderRadius: BorderRadius.circular(6),
           border: Border.all(
             color: active ? LuxuryTheme.emeraldPrimary : LuxuryTheme.borderMuted,
@@ -442,14 +496,28 @@ class _ProgrammerScreenState extends State<ProgrammerScreen> {
     );
   }
 
+  String _formatValueInBase(BigInt val, NumBase base) {
+    switch (base) {
+      case NumBase.hex:
+        return val.toRadixString(16).toUpperCase();
+      case NumBase.dec:
+        return val.toString();
+      case NumBase.oct:
+        return val.toRadixString(8);
+      case NumBase.bin:
+        return val.toRadixString(2);
+    }
+  }
+
   Widget _buildBitGrid() {
-    final int count = _bitCount > 32 ? 32 : _bitCount; // show up to 32 interactive bits
+    final int count = _bitCount > 32 ? 32 : _bitCount;
+    final int baseOffset = (_wordSize == WordSize.qword && _showHighBits) ? 32 : 0;
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 3,
       runSpacing: 4,
       children: List.generate(count, (idx) {
-        final bitPos = count - 1 - idx;
+        final bitPos = baseOffset + count - 1 - idx;
         final isSet = ((_currentValue >> bitPos) & BigInt.one) == BigInt.one;
         return GestureDetector(
           onTap: () => _toggleBit(bitPos),
@@ -468,7 +536,7 @@ class _ProgrammerScreenState extends State<ProgrammerScreen> {
               boxShadow: isSet
                   ? [
                       BoxShadow(
-                        color: LuxuryTheme.emeraldPrimary.withOpacity(0.5),
+                        color: LuxuryTheme.emeraldPrimary.withValues(alpha: 0.5),
                         blurRadius: 4,
                       )
                     ]

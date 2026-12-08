@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:math_expressions/math_expressions.dart' hide Stack;
+import 'package:math_expressions/math_expressions.dart' hide Stack, ExpressionEvaluator;
+import '../services/expression_evaluator.dart' show ExpressionEvaluator;
 import '../theme/luxury_theme.dart';
 
 class GraphingScreen extends StatefulWidget {
@@ -9,9 +10,8 @@ class GraphingScreen extends StatefulWidget {
   State<GraphingScreen> createState() => _GraphingScreenState();
 }
 
-class _GraphingScreenState extends State<GraphingScreen> with SingleTickerProviderStateMixin {
+class _GraphingScreenState extends State<GraphingScreen> {
   final TextEditingController _fnController = TextEditingController(text: 'sin(x) * 2');
-  late AnimationController _animController;
 
   // Viewport parameters
   double _xMin = -6.0;
@@ -19,7 +19,7 @@ class _GraphingScreenState extends State<GraphingScreen> with SingleTickerProvid
   double _yMin = -4.0;
   double _yMax = 4.0;
 
-  // Cursor inspection
+  // Cursor / tap inspection
   Offset? _hoverOffset;
   double? _inspectedX;
   double? _inspectedY;
@@ -35,19 +35,48 @@ class _GraphingScreenState extends State<GraphingScreen> with SingleTickerProvid
   ];
 
   @override
-  void initState() {
-    super.initState();
-    _animController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 4),
-    )..repeat();
-  }
-
-  @override
   void dispose() {
     _fnController.dispose();
-    _animController.dispose();
     super.dispose();
+  }
+
+  Expression? _tryParseExpression() {
+    final text = _fnController.text.trim();
+    if (text.isEmpty) return null;
+    try {
+      return ExpressionEvaluator.parseExpression(
+        text,
+        isDegree: false,
+        allowVariables: true,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _updateInspection(Offset? localPos, Size canvasSize, Expression? expression) {
+    if (localPos == null || expression == null || canvasSize.width <= 0) {
+      _hoverOffset = localPos;
+      _inspectedX = null;
+      _inspectedY = null;
+      return;
+    }
+
+    final mathX = _xMin + (localPos.dx / canvasSize.width) * (_xMax - _xMin);
+    final cm = ContextModel()..bindVariable(Variable('x'), Number(mathX));
+    try {
+      final mathY = RealEvaluator(cm).evaluate(expression).toDouble();
+      if (mathY.isFinite) {
+        _hoverOffset = localPos;
+        _inspectedX = mathX;
+        _inspectedY = mathY;
+        return;
+      }
+    } catch (_) {}
+
+    _hoverOffset = localPos;
+    _inspectedX = null;
+    _inspectedY = null;
   }
 
   void _zoom(double factor) {
@@ -61,6 +90,9 @@ class _GraphingScreenState extends State<GraphingScreen> with SingleTickerProvid
       _xMax = xCenter + xRange / 2;
       _yMin = yCenter - yRange / 2;
       _yMax = yCenter + yRange / 2;
+      _hoverOffset = null;
+      _inspectedX = null;
+      _inspectedY = null;
     });
   }
 
@@ -84,11 +116,17 @@ class _GraphingScreenState extends State<GraphingScreen> with SingleTickerProvid
       _xMax += xRange * dxFraction;
       _yMin -= yRange * dyFraction;
       _yMax -= yRange * dyFraction;
+      _hoverOffset = null;
+      _inspectedX = null;
+      _inspectedY = null;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final parsedExpression = _tryParseExpression();
+    final hasParseError = _fnController.text.trim().isNotEmpty && parsedExpression == null;
+
     return Column(
       children: [
         // Function input bar
@@ -135,9 +173,17 @@ class _GraphingScreenState extends State<GraphingScreen> with SingleTickerProvid
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: LuxuryTheme.emeraldPrimary, width: 1.5),
+                      borderSide: BorderSide(
+                        color: hasParseError ? LuxuryTheme.ochreWarm : LuxuryTheme.emeraldPrimary,
+                        width: 1.5,
+                      ),
                     ),
                   ),
+                  onChanged: (_) => setState(() {
+                    _hoverOffset = null;
+                    _inspectedX = null;
+                    _inspectedY = null;
+                  }),
                   onSubmitted: (_) => setState(() {}),
                 ),
               ),
@@ -167,6 +213,9 @@ class _GraphingScreenState extends State<GraphingScreen> with SingleTickerProvid
                     if (selected) {
                       setState(() {
                         _fnController.text = preset;
+                        _hoverOffset = null;
+                        _inspectedX = null;
+                        _inspectedY = null;
                       });
                     }
                   },
@@ -207,23 +256,27 @@ class _GraphingScreenState extends State<GraphingScreen> with SingleTickerProvid
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(20),
-              child: Stack(
-                children: [
-                  // Animated canvas painter
-                  AnimatedBuilder(
-                    animation: _animController,
-                    builder: (context, child) {
-                      return GestureDetector(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final canvasSize = Size(constraints.maxWidth, constraints.maxHeight);
+                  return Stack(
+                    children: [
+                      GestureDetector(
+                        onTapDown: (details) {
+                          setState(() {
+                            _updateInspection(details.localPosition, canvasSize, parsedExpression);
+                          });
+                        },
                         onPanUpdate: (details) {
                           _pan(
-                            -details.delta.dx / 300,
-                            -details.delta.dy / 300,
+                            -details.delta.dx / (canvasSize.width > 0 ? canvasSize.width : 300),
+                            -details.delta.dy / (canvasSize.height > 0 ? canvasSize.height : 300),
                           );
                         },
                         child: MouseRegion(
                           onHover: (event) {
                             setState(() {
-                              _hoverOffset = event.localPosition;
+                              _updateInspection(event.localPosition, canvasSize, parsedExpression);
                             });
                           },
                           onExit: (_) {
@@ -236,90 +289,112 @@ class _GraphingScreenState extends State<GraphingScreen> with SingleTickerProvid
                           child: CustomPaint(
                             painter: _GraphPainter(
                               functionString: _fnController.text,
+                              expression: parsedExpression,
                               xMin: _xMin,
                               xMax: _xMax,
                               yMin: _yMin,
                               yMax: _yMax,
                               hoverOffset: _hoverOffset,
-                              animPhase: _animController.value,
-                              onPointInspected: (x, y) {
-                                _inspectedX = x;
-                                _inspectedY = y;
-                              },
+                              inspectedX: _inspectedX,
+                              inspectedY: _inspectedY,
                             ),
                             size: Size.infinite,
                           ),
                         ),
-                      );
-                    },
-                  ),
+                      ),
 
-                  // Inspection coordinates overlay
-                  if (_inspectedX != null && _inspectedY != null)
-                    Positioned(
-                      top: 14,
-                      left: 14,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: LuxuryTheme.surfaceDark.withOpacity(0.9),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: LuxuryTheme.emeraldPrimary, width: 1),
-                        ),
-                        child: Row(
-                          children: [
-                            Text(
-                              'Coordinate: ',
-                              style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 12),
+                      // Invalid syntax indicator
+                      if (hasParseError)
+                        Positioned(
+                          top: 14,
+                          left: 14,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: LuxuryTheme.surfaceDark.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: LuxuryTheme.ochreWarm, width: 1),
                             ),
-                            Text(
-                              '(${_inspectedX!.toStringAsFixed(3)}, ${_inspectedY!.toStringAsFixed(3)})',
+                            child: Text(
+                              'Invalid expression syntax',
                               style: TextStyle(
-                                color: LuxuryTheme.emeraldBright,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
-                                fontFamily: 'monospace',
+                                color: LuxuryTheme.ochreWarm,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          ],
+                          ),
+                        ),
+
+                      // Inspection coordinates overlay
+                      if (!hasParseError && _inspectedX != null && _inspectedY != null)
+                        Positioned(
+                          top: 14,
+                          left: 14,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: LuxuryTheme.surfaceDark.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: LuxuryTheme.emeraldPrimary, width: 1),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Coordinate: ',
+                                  style: TextStyle(color: LuxuryTheme.textMuted, fontSize: 12),
+                                ),
+                                Text(
+                                  '(${_inspectedX!.toStringAsFixed(3)}, ${_inspectedY!.toStringAsFixed(3)})',
+                                  style: TextStyle(
+                                    color: LuxuryTheme.emeraldBright,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                    fontFamily: 'monospace',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                      // Control overlay buttons (Zoom in/out, Reset view)
+                      Positioned(
+                        right: 14,
+                        bottom: 14,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: LuxuryTheme.surfaceDark.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: LuxuryTheme.borderMuted),
+                          ),
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: Icon(Icons.add, color: LuxuryTheme.emeraldPrimary, size: 20),
+                                tooltip: 'Zoom In',
+                                onPressed: () => _zoom(0.8),
+                              ),
+                              Container(width: 1, height: 20, color: LuxuryTheme.borderMuted),
+                              IconButton(
+                                icon: Icon(Icons.remove, color: LuxuryTheme.emeraldPrimary, size: 20),
+                                tooltip: 'Zoom Out',
+                                onPressed: () => _zoom(1.25),
+                              ),
+                              Container(width: 1, height: 20, color: LuxuryTheme.borderMuted),
+                              IconButton(
+                                icon: Icon(Icons.center_focus_strong, color: LuxuryTheme.goldPrimary, size: 20),
+                                tooltip: 'Reset Origin (0,0)',
+                                onPressed: _resetView,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-
-                  // Control overlay buttons (Zoom in/out, Reset view)
-                  Positioned(
-                    right: 14,
-                    bottom: 14,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: LuxuryTheme.surfaceDark.withOpacity(0.85),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: LuxuryTheme.borderMuted),
-                      ),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: Icon(Icons.add, color: LuxuryTheme.emeraldPrimary, size: 20),
-                            tooltip: 'Zoom In',
-                            onPressed: () => _zoom(0.8),
-                          ),
-                          Container(width: 1, height: 20, color: LuxuryTheme.borderMuted),
-                          IconButton(
-                            icon: Icon(Icons.remove, color: LuxuryTheme.emeraldPrimary, size: 20),
-                            tooltip: 'Zoom Out',
-                            onPressed: () => _zoom(1.25),
-                          ),
-                          Container(width: 1, height: 20, color: LuxuryTheme.borderMuted),
-                          IconButton(
-                            icon: Icon(Icons.center_focus_strong, color: LuxuryTheme.goldPrimary, size: 20),
-                            tooltip: 'Reset Origin (0,0)',
-                            onPressed: _resetView,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -331,23 +406,25 @@ class _GraphingScreenState extends State<GraphingScreen> with SingleTickerProvid
 
 class _GraphPainter extends CustomPainter {
   final String functionString;
+  final Expression? expression;
   final double xMin;
   final double xMax;
   final double yMin;
   final double yMax;
   final Offset? hoverOffset;
-  final double animPhase;
-  final void Function(double x, double y) onPointInspected;
+  final double? inspectedX;
+  final double? inspectedY;
 
   _GraphPainter({
     required this.functionString,
+    required this.expression,
     required this.xMin,
     required this.xMax,
     required this.yMin,
     required this.yMax,
     required this.hoverOffset,
-    required this.animPhase,
-    required this.onPointInspected,
+    required this.inspectedX,
+    required this.inspectedY,
   });
 
   @override
@@ -358,7 +435,6 @@ class _GraphPainter extends CustomPainter {
     // Coordinate transforms
     double toScreenX(double x) => ((x - xMin) / (xMax - xMin)) * width;
     double toScreenY(double y) => height - ((y - yMin) / (yMax - yMin)) * height;
-    double toMathX(double px) => xMin + (px / width) * (xMax - xMin);
 
     // 1. Draw Grid Lines
     final gridPaint = Paint()
@@ -381,7 +457,7 @@ class _GraphPainter extends CustomPainter {
 
     // 2. Draw Main Axes (Champagne Gold)
     final axisPaint = Paint()
-      ..color = LuxuryTheme.goldWarm.withOpacity(0.8)
+      ..color = LuxuryTheme.goldWarm.withValues(alpha: 0.8)
       ..strokeWidth = 1.8;
 
     final originX = toScreenX(0);
@@ -397,16 +473,6 @@ class _GraphPainter extends CustomPainter {
     }
 
     // 3. Evaluate & Draw Function Curve
-    Expression? expression;
-    try {
-      final parser = ShuntingYardParser();
-      String prep = functionString.replaceAll('^', '^');
-      prep = prep.replaceAll('×', '*').replaceAll('÷', '/');
-      expression = parser.parse(prep);
-    } catch (_) {
-      expression = null;
-    }
-
     if (expression != null) {
       final curvePaint = Paint()
         ..color = LuxuryTheme.emeraldPrimary
@@ -415,40 +481,48 @@ class _GraphPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round;
 
       final glowPaint = Paint()
-        ..color = LuxuryTheme.emeraldPrimary.withOpacity(0.3)
+        ..color = LuxuryTheme.emeraldPrimary.withValues(alpha: 0.3)
         ..strokeWidth = 6.0
         ..style = PaintingStyle.stroke;
 
       final path = Path();
       bool firstPoint = true;
-      final int segments = 220;
+      double? prevSy;
+      const int segments = 240;
       final double dx = (xMax - xMin) / segments;
       final cm = ContextModel();
+      final xVar = Variable('x');
+      final evaluator = RealEvaluator(cm);
 
       for (int i = 0; i <= segments; i++) {
         final mathX = xMin + i * dx;
-        cm.bindVariable(Variable('x'), Number(mathX));
+        cm.bindVariable(xVar, Number(mathX));
         try {
-          final evalY = expression.evaluate(EvaluationType.REAL, cm) as double;
+          final evalY = evaluator.evaluate(expression!).toDouble();
           if (evalY.isFinite) {
             final sx = toScreenX(mathX);
             final sy = toScreenY(evalY);
 
             if (sy >= -100 && sy <= height + 100) {
-              if (firstPoint) {
+              final jumpedAsymptote = prevSy != null && (sy - prevSy).abs() > height * 1.1;
+              if (firstPoint || jumpedAsymptote) {
                 path.moveTo(sx, sy);
                 firstPoint = false;
               } else {
                 path.lineTo(sx, sy);
               }
+              prevSy = sy;
             } else {
               firstPoint = true;
+              prevSy = null;
             }
           } else {
             firstPoint = true;
+            prevSy = null;
           }
         } catch (_) {
           firstPoint = true;
+          prevSy = null;
         }
       }
 
@@ -457,34 +531,24 @@ class _GraphPainter extends CustomPainter {
       canvas.drawPath(path, curvePaint);
 
       // 4. Hover / Tap Inspection Crosshair
-      if (hoverOffset != null) {
-        final hoverMathX = toMathX(hoverOffset!.dx);
-        cm.bindVariable(Variable('x'), Number(hoverMathX));
-        try {
-          final hoverMathY = expression.evaluate(EvaluationType.REAL, cm) as double;
-          if (hoverMathY.isFinite) {
-            final ptX = toScreenX(hoverMathX);
-            final ptY = toScreenY(hoverMathY);
+      if (hoverOffset != null && inspectedX != null && inspectedY != null) {
+        final ptX = toScreenX(inspectedX!);
+        final ptY = toScreenY(inspectedY!);
 
-            // Crosshair lines
-            final crosshairPaint = Paint()
-              ..color = LuxuryTheme.textMuted.withOpacity(0.5)
-              ..strokeWidth = 1.0
-              ..style = PaintingStyle.stroke;
+        final crosshairPaint = Paint()
+          ..color = const Color(0xFF9CA3AF).withValues(alpha: 0.5)
+          ..strokeWidth = 1.0
+          ..style = PaintingStyle.stroke;
 
-            canvas.drawLine(Offset(ptX, 0), Offset(ptX, height), crosshairPaint);
-            canvas.drawLine(Offset(0, ptY), Offset(width, ptY), crosshairPaint);
+        canvas.drawLine(Offset(ptX, 0), Offset(ptX, height), crosshairPaint);
+        canvas.drawLine(Offset(0, ptY), Offset(width, ptY), crosshairPaint);
 
-            // Glowing dot on function
-            final dotPaint = Paint()..color = LuxuryTheme.goldPrimary;
-            final dotGlow = Paint()..color = LuxuryTheme.goldPrimary.withOpacity(0.4);
+        // Glowing dot on function
+        final dotPaint = Paint()..color = LuxuryTheme.goldPrimary;
+        final dotGlow = Paint()..color = LuxuryTheme.goldPrimary.withValues(alpha: 0.4);
 
-            canvas.drawCircle(Offset(ptX, ptY), 8, dotGlow);
-            canvas.drawCircle(Offset(ptX, ptY), 4.5, dotPaint);
-
-            onPointInspected(hoverMathX, hoverMathY);
-          }
-        } catch (_) {}
+        canvas.drawCircle(Offset(ptX, ptY), 8, dotGlow);
+        canvas.drawCircle(Offset(ptX, ptY), 4.5, dotPaint);
       }
     }
   }
@@ -506,6 +570,7 @@ class _GraphPainter extends CustomPainter {
         oldDelegate.yMin != yMin ||
         oldDelegate.yMax != yMax ||
         oldDelegate.hoverOffset != hoverOffset ||
-        oldDelegate.animPhase != animPhase;
+        oldDelegate.inspectedX != inspectedX ||
+        oldDelegate.inspectedY != inspectedY;
   }
 }

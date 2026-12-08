@@ -55,9 +55,13 @@ class _ScientificCalculatorScreenState extends State<ScientificCalculatorScreen>
       setState(() {
         // If ending with a function like "sin(", "cos(", "log(", remove the entire token
         final fnPatterns = [
-          'sin(', 'cos(', 'tan(', 'asin(', 'acos(', 'atan(',
-          'sinh(', 'cosh(', 'tanh(', 'asinh(', 'acosh(', 'atanh(',
-          'log(', 'ln(', 'sqrt(', 'cbrt(', 'abs(', 'nCr', 'nPr'
+          'arcsin(', 'arccos(', 'arctan(',
+          'asinh(', 'acosh(', 'atanh(',
+          'sinh(', 'cosh(', 'tanh(',
+          'sin(', 'cos(', 'tan(',
+          'sqrt(', 'cbrt(', 'exp(', '10^(',
+          'log(', 'ln(', 'abs(', 'nCr', 'nPr',
+          '√(', '∛(', 'N_A', 'k_B', 'q_e', 'm_e', 'm_p', 'c_0', 'h_0', 'G_0',
         ];
         bool removed = false;
         for (final fn in fnPatterns) {
@@ -269,6 +273,7 @@ class _ScientificCalculatorScreenState extends State<ScientificCalculatorScreen>
                       child: AnimatedCalculatorButton(
                         label: _is2ndMode ? 'eˣ' : 'ln',
                         variant: ButtonVariant.action,
+                        fontSize: 15,
                         onTap: () => _onInput(_is2ndMode ? 'exp(' : 'ln('),
                       ),
                     ),
@@ -276,6 +281,7 @@ class _ScientificCalculatorScreenState extends State<ScientificCalculatorScreen>
                       child: AnimatedCalculatorButton(
                         label: _is2ndMode ? '10ˣ' : 'log',
                         variant: ButtonVariant.action,
+                        fontSize: 15,
                         onTap: () => _onInput(_is2ndMode ? '10^(' : 'log('),
                       ),
                     ),
@@ -283,6 +289,7 @@ class _ScientificCalculatorScreenState extends State<ScientificCalculatorScreen>
                       child: AnimatedCalculatorButton(
                         label: _is2ndMode ? '∛x' : 'xʸ',
                         variant: ButtonVariant.action,
+                        fontSize: 15,
                         onTap: () => _onInput(_is2ndMode ? '∛(' : '^'),
                       ),
                     ),
@@ -290,6 +297,7 @@ class _ScientificCalculatorScreenState extends State<ScientificCalculatorScreen>
                       child: AnimatedCalculatorButton(
                         label: _is2ndMode ? 'x²' : '√',
                         variant: ButtonVariant.action,
+                        fontSize: 15,
                         onTap: () => _onInput(_is2ndMode ? '^2' : '√('),
                       ),
                     ),
@@ -297,6 +305,7 @@ class _ScientificCalculatorScreenState extends State<ScientificCalculatorScreen>
                       child: AnimatedCalculatorButton(
                         label: '(',
                         variant: ButtonVariant.action,
+                        fontSize: 16,
                         onTap: () => _onInput('('),
                       ),
                     ),
@@ -304,6 +313,7 @@ class _ScientificCalculatorScreenState extends State<ScientificCalculatorScreen>
                       child: AnimatedCalculatorButton(
                         label: ')',
                         variant: ButtonVariant.action,
+                        fontSize: 16,
                         onTap: () => _onInput(')'),
                       ),
                     ),

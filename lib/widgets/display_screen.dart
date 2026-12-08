@@ -96,35 +96,10 @@ class _DisplayScreenState extends State<DisplayScreen> with SingleTickerProvider
 
     final spans = <TextSpan>[];
     final tokenRegex = RegExp(
-      r'([0-9]+(\.[0-9]+)?)|([+\-×÷*/^%])|([a-zA-Z]+[0-9]*)|([()√∛!πφ])|(\s+)',
+      r'([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)|([+\-×÷*/^%])|([a-zA-Z]+_[a-zA-Z0-9]+)|([a-zA-Z]+[0-9]*)|([()√∛!πφħσ])|(\s+)',
     );
 
-    final matches = tokenRegex.allMatches(text);
-    for (final m in matches) {
-      final token = m.group(0)!;
-      Color color = LuxuryTheme.textBright;
-      FontWeight weight = FontWeight.w400;
-
-      if (RegExp(r'^[0-9]+(\.[0-9]+)?$').hasMatch(token)) {
-        color = LuxuryTheme.textBright;
-        weight = FontWeight.w600;
-      } else if (RegExp(r'^[+\-×÷*/^%]$').hasMatch(token)) {
-        color = LuxuryTheme.goldPrimary;
-        weight = FontWeight.w700;
-      } else if (RegExp(r'^(sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|log|ln|sqrt|cbrt|abs|exp|nCr|nPr)$')
-          .hasMatch(token)) {
-        color = LuxuryTheme.emeraldBright;
-        weight = FontWeight.w700;
-      } else if (token == 'π' || token == 'φ' || token == 'e') {
-        color = LuxuryTheme.goldWarm;
-        weight = FontWeight.w700;
-      } else if (token == '(' || token == ')') {
-        color = LuxuryTheme.emeraldMuted;
-        weight = FontWeight.w600;
-      } else if (token == '√' || token == '∛' || token == '!') {
-        color = LuxuryTheme.goldWarm;
-      }
-
+    void addSpan(String token, Color color, FontWeight weight) {
       spans.add(
         TextSpan(
           text: token,
@@ -137,6 +112,45 @@ class _DisplayScreenState extends State<DisplayScreen> with SingleTickerProvider
         ),
       );
     }
+
+    text.splitMapJoin(
+      tokenRegex,
+      onMatch: (m) {
+        final token = m.group(0)!;
+        Color color = LuxuryTheme.textBright;
+        FontWeight weight = FontWeight.w400;
+
+        if (RegExp(r'^[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$').hasMatch(token)) {
+          color = LuxuryTheme.textBright;
+          weight = FontWeight.w600;
+        } else if (RegExp(r'^[+\-×÷*/^%]$').hasMatch(token)) {
+          color = LuxuryTheme.goldPrimary;
+          weight = FontWeight.w700;
+        } else if (RegExp(
+                r'^(sin|cos|tan|asin|acos|atan|arcsin|arccos|arctan|sinh|cosh|tanh|asinh|acosh|atanh|log|ln|sqrt|cbrt|abs|exp|ceil|floor|nCr|nPr)$')
+            .hasMatch(token)) {
+          color = LuxuryTheme.emeraldBright;
+          weight = FontWeight.w700;
+        } else if (RegExp(r'^(π|φ|ħ|σ|e|c|h|G|R|c_0|h_0|G_0|N_A|k_B|q_e|m_e|m_p)$').hasMatch(token)) {
+          color = LuxuryTheme.goldWarm;
+          weight = FontWeight.w700;
+        } else if (token == '(' || token == ')') {
+          color = LuxuryTheme.emeraldMuted;
+          weight = FontWeight.w600;
+        } else if (token == '√' || token == '∛' || token == '!') {
+          color = LuxuryTheme.goldWarm;
+        }
+
+        addSpan(token, color, weight);
+        return '';
+      },
+      onNonMatch: (nonMatch) {
+        if (nonMatch.isNotEmpty) {
+          addSpan(nonMatch, LuxuryTheme.textBright, FontWeight.w400);
+        }
+        return '';
+      },
+    );
 
     return spans;
   }

@@ -73,7 +73,6 @@ class _AnimatedCalculatorButtonState extends State<AnimatedCalculatorButton>
   void _handleTapDown(TapDownDetails _) {
     _animController.forward();
     HapticFeedback.lightImpact();
-    SystemSound.play(SystemSoundType.click);
   }
 
   void _handleTapUp(TapUpDetails _) {
@@ -99,7 +98,7 @@ class _AnimatedCalculatorButtonState extends State<AnimatedCalculatorButton>
         borderColor = LuxuryTheme.emeraldBright;
         shadows = [
           BoxShadow(
-            color: LuxuryTheme.emeraldPrimary.withOpacity(_isHovered ? 0.6 : 0.35),
+            color: LuxuryTheme.emeraldPrimary.withValues(alpha: _isHovered ? 0.6 : 0.35),
             blurRadius: _isHovered ? 16 : 10,
             spreadRadius: _isHovered ? 2 : 0,
             offset: const Offset(0, 4),
@@ -110,11 +109,11 @@ class _AnimatedCalculatorButtonState extends State<AnimatedCalculatorButton>
       case ButtonVariant.operator:
         bgColor = LuxuryTheme.keyOpBg;
         textColor = LuxuryTheme.goldPrimary;
-        borderColor = LuxuryTheme.goldWarm.withOpacity(0.35);
+        borderColor = LuxuryTheme.goldWarm.withValues(alpha: 0.35);
         shadows = [
           if (_isHovered)
             BoxShadow(
-              color: LuxuryTheme.goldPrimary.withOpacity(0.25),
+              color: LuxuryTheme.goldPrimary.withValues(alpha: 0.25),
               blurRadius: 10,
             ),
         ];
@@ -123,11 +122,11 @@ class _AnimatedCalculatorButtonState extends State<AnimatedCalculatorButton>
       case ButtonVariant.action:
         bgColor = LuxuryTheme.keyFnBg;
         textColor = LuxuryTheme.emeraldBright;
-        borderColor = LuxuryTheme.emeraldPrimary.withOpacity(0.35);
+        borderColor = LuxuryTheme.emeraldPrimary.withValues(alpha: 0.35);
         shadows = [
           if (_isHovered)
             BoxShadow(
-              color: LuxuryTheme.emeraldPrimary.withOpacity(0.25),
+              color: LuxuryTheme.emeraldPrimary.withValues(alpha: 0.25),
               blurRadius: 10,
             ),
         ];
@@ -137,11 +136,11 @@ class _AnimatedCalculatorButtonState extends State<AnimatedCalculatorButton>
         // Warm Ochre/Orange, NO RED!
         bgColor = LuxuryTheme.surfaceCardElevated;
         textColor = LuxuryTheme.ochreWarm;
-        borderColor = LuxuryTheme.ochreWarm.withOpacity(0.4);
+        borderColor = LuxuryTheme.ochreWarm.withValues(alpha: 0.4);
         shadows = [
           if (_isHovered)
             BoxShadow(
-              color: LuxuryTheme.ochreWarm.withOpacity(0.3),
+              color: LuxuryTheme.ochreWarm.withValues(alpha: 0.3),
               blurRadius: 10,
             ),
         ];
@@ -161,7 +160,7 @@ class _AnimatedCalculatorButtonState extends State<AnimatedCalculatorButton>
         shadows = [
           if (_isHovered)
             BoxShadow(
-              color: LuxuryTheme.emeraldPrimary.withOpacity(0.12),
+              color: LuxuryTheme.emeraldPrimary.withValues(alpha: 0.12),
               blurRadius: 8,
             ),
         ];
@@ -195,39 +194,43 @@ class _AnimatedCalculatorButtonState extends State<AnimatedCalculatorButton>
                   : bgColor,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: _isHovered ? borderColor.withOpacity(0.8) : borderColor,
+                color: _isHovered ? borderColor.withValues(alpha: 0.8) : borderColor,
                 width: widget.variant == ButtonVariant.equals ? 1.5 : 1.0,
               ),
               boxShadow: shadows,
             ),
             child: Center(
-              child: widget.icon ??
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (widget.subLabel != null)
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: widget.icon ??
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (widget.subLabel != null)
+                          Text(
+                            widget.subLabel!,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: LuxuryTheme.goldWarm.withValues(alpha: 0.8),
+                              letterSpacing: 0.5,
+                            ),
+                          ),
                         Text(
-                          widget.subLabel!,
+                          widget.label,
                           style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                            color: LuxuryTheme.goldWarm.withOpacity(0.8),
-                            letterSpacing: 0.5,
+                            color: textColor,
+                            fontSize: widget.fontSize,
+                            fontWeight: widget.variant == ButtonVariant.equals
+                                ? FontWeight.w800
+                                : FontWeight.w600,
+                            letterSpacing: 0.2,
                           ),
                         ),
-                      Text(
-                        widget.label,
-                        style: TextStyle(
-                          color: textColor,
-                          fontSize: widget.fontSize,
-                          fontWeight: widget.variant == ButtonVariant.equals
-                              ? FontWeight.w800
-                              : FontWeight.w600,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+              ),
             ),
           ),
         ),

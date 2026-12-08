@@ -209,7 +209,7 @@ class ConstantsModal extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: LuxuryTheme.surfaceCardElevated,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: LuxuryTheme.goldPrimary.withOpacity(0.4)),
+                      border: Border.all(color: LuxuryTheme.goldPrimary.withValues(alpha: 0.4)),
                     ),
                     child: Text(
                       c.symbol,

@@ -34,20 +34,13 @@ void main() {
     expect(find.text('LIGHT'), findsOneWidget);
   });
 
-  testWidgets('Haptics and SFX toggle button switches between SFX ON and MUTED', (WidgetTester tester) async {
+  testWidgets('Sound SFX toggle button is removed from top app bar', (WidgetTester tester) async {
     await tester.pumpWidget(const AetherCalcApp());
 
-    expect(find.text('SFX ON'), findsOneWidget);
-
-    await tester.tap(find.text('SFX ON'));
-    await tester.pump(const Duration(milliseconds: 300));
-
-    expect(find.text('MUTED'), findsOneWidget);
-
-    await tester.tap(find.text('MUTED'));
-    await tester.pump(const Duration(milliseconds: 300));
-
-    expect(find.text('SFX ON'), findsOneWidget);
+    expect(find.text('SFX ON'), findsNothing);
+    expect(find.text('MUTED'), findsNothing);
+    expect(find.byIcon(Icons.volume_up), findsNothing);
+    expect(find.byIcon(Icons.volume_off_outlined), findsNothing);
   });
 
   testWidgets('Tapping brand logo opens About System Modal', (WidgetTester tester) async {
@@ -56,15 +49,16 @@ void main() {
     await tester.tap(find.text('AETHER'));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('AETHERCALC PRO'), findsOneWidget);
+    expect(find.text('AETHERCALC'), findsOneWidget);
+    expect(find.text('PRO'), findsNothing);
     expect(find.text('AN ELVYNTRA PRODUCT'), findsOneWidget);
     expect(find.text('Version 1.0.0 Enterprise • Engineered by Elvyntra'), findsOneWidget);
 
     // Dismiss bottom sheet via Navigator pop
-    final modalContext = tester.element(find.text('AETHERCALC PRO'));
+    final modalContext = tester.element(find.text('AETHERCALC'));
     Navigator.of(modalContext).pop();
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('AETHERCALC PRO'), findsNothing);
+    expect(find.text('AETHERCALC'), findsNothing);
   });
 }
