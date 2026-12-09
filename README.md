@@ -24,15 +24,28 @@
 
 ## ⬇️ Download (v1.0.0)
 
-Download prebuilt binaries directly from the **[GitHub Releases](https://github.com/vachaspatimishraa/aether/releases/tag/v1.0.0)** page:
+Download prebuilt binaries directly from the **[GitHub Releases](https://github.com/vachaspatimishraa/aether/releases/tag/v1.0.0)** page — available as **Common / Universal** bundles (work across all supported architectures per platform) and **Architecture-Specific** builds:
 
-| Platform | Artifact | Direct Download |
+| Platform | Architecture / Target | Direct Download |
 | :--- | :--- | :--- |
-| **Android (APK)** | Signed Standalone Installer | [AetherCalc-v1.0.0-android.apk](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-android.apk) |
-| **Android (AAB)** | Google Play App Bundle | [AetherCalc-v1.0.0-android.aab](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-android.aab) |
-| **Linux (x64)** | Native Desktop Bundle (`.tar.gz`) | [AetherCalc-v1.0.0-linux-x64.tar.gz](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-linux-x64.tar.gz) |
-| **Web (Flutter)** | Production Web Bundle (`.zip`) | [AetherCalc-v1.0.0-web.zip](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-web.zip) |
-| **Web (Portable)** | Single-File Offline HTML | [AetherCalc-v1.0.0-standalone.html](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-standalone.html) |
+| **Android** | **Universal (All ABIs — APK)** | [AetherCalc-v1.0.0-android-universal.apk](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-android-universal.apk) |
+| **Android** | **Universal (Play Store AAB)** | [AetherCalc-v1.0.0-android-universal.aab](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-android-universal.aab) |
+| **Android** | ARM64 (`arm64-v8a`) | [AetherCalc-v1.0.0-android-arm64-v8a.apk](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-android-arm64-v8a.apk) |
+| **Android** | ARMv7 32-bit (`armeabi-v7a`) | [AetherCalc-v1.0.0-android-armeabi-v7a.apk](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-android-armeabi-v7a.apk) |
+| **Android** | `x86_64` | [AetherCalc-v1.0.0-android-x86_64.apk](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-android-x86_64.apk) |
+| **iOS** | Device (`arm64`, unsigned `.ipa`) | [AetherCalc-v1.0.0-ios-arm64-unsigned.ipa](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-ios-arm64-unsigned.ipa) |
+| **iOS** | **Simulator Universal (`arm64` + `x86_64`)** | [AetherCalc-v1.0.0-ios-simulator-universal.zip](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-ios-simulator-universal.zip) |
+| **macOS** | **Universal (`arm64` + `x64`)** | [AetherCalc-v1.0.0-macos-universal.zip](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-macos-universal.zip) |
+| **macOS** | Apple Silicon (`arm64`) | [AetherCalc-v1.0.0-macos-arm64.zip](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-macos-arm64.zip) |
+| **macOS** | Intel (`x64`) | [AetherCalc-v1.0.0-macos-x64.zip](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-macos-x64.zip) |
+| **Windows** | **Universal (`x64` + `arm64` launcher)** | [AetherCalc-v1.0.0-windows-universal.zip](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-windows-universal.zip) |
+| **Windows** | `x64` | [AetherCalc-v1.0.0-windows-x64.zip](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-windows-x64.zip) |
+| **Windows** | `arm64` | [AetherCalc-v1.0.0-windows-arm64.zip](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-windows-arm64.zip) |
+| **Linux** | **Universal (`x64` + `arm64` launcher)** | [AetherCalc-v1.0.0-linux-universal.tar.gz](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-linux-universal.tar.gz) |
+| **Linux** | `x64` | [AetherCalc-v1.0.0-linux-x64.tar.gz](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-linux-x64.tar.gz) |
+| **Linux** | `arm64` | [AetherCalc-v1.0.0-linux-arm64.tar.gz](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-linux-arm64.tar.gz) |
+| **Web (All OS)** | Production Flutter Web (`.zip`) | [AetherCalc-v1.0.0-web.zip](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-web.zip) |
+| **Web (All OS)** | Single-File Portable Offline HTML | [AetherCalc-v1.0.0-standalone.html](https://github.com/vachaspatimishraa/aether/releases/download/v1.0.0/AetherCalc-v1.0.0-standalone.html) |
 
 > **Latest Release:** https://github.com/vachaspatimishraa/aether/releases/latest
 
